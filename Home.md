@@ -5,6 +5,6 @@
 ### Contents
 1. [Building and Installing](Building)
 2. [Using the C Interface](C Interface)
-3. [Using the C++ Interface(C++ Interface)
+3. [Using the C++ Interface](C++ Interface)
 4. [How TBLIS Works](Implementation)
 5. [Funding](Funding)
