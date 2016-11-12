@@ -22,9 +22,9 @@ The `configure` script takes a variety of options, some of which are described i
 
 In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/CXX`, `--enable-shared`, etc.), **TBIS** offers the following package-specific options:
 
-* `--enable-thread-model=<model>` or `--enable-threading=<model>`
+* `--enable-thread-model[=<model>]` or `--enable-threading[=<model>]`
 
-    Enable threading with the given thread model, one of `auto`, `openmp`, `pthreads`, or `none`. The default is `auto`.
+    Enable threading with the given thread model, one of `auto`, `openmp`, `pthreads`, or `none`. The default is `auto`. If no thread model flag is given, threading is automatically enabled, so use `--enable-thread-model=none` or `--disable-thread-model` to disable threading.
 
 * `--enable-config=<config>`
 
@@ -32,3 +32,9 @@ In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/
     * `intel` = `core2,sandybridge,haswell,knl`
     * `amd` = `bulldozer,piledriver,excavator`
     * `x86` = `intel,amd`
+
+* `--with-blas[=<libs>]
+
+    If an external BLAS library is specified with this option, or found automatically, the benchmark utility is build with this library as the reference implementation. **TBLIS** does not otherwise use or require a BLAS library.
+
+A full list of configure options can be obtained by running `./configure --help=recursive`. It is possible to specify custom compiler flags with `CFLAGS` and `CXXFLAGS`, but this is not recommended and may interfere with built-in optimization flags leading to sub-optimal performance (although setting these variables may be helpful for debugging).
