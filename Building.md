@@ -33,7 +33,7 @@ In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/
     * `amd` = `bulldozer,piledriver,excavator`
     * `x86` = `intel,amd`
 
-* `--with-blas[=<libs>]
+* `--with-blas[=<libs>]`
 
     If an external BLAS library is specified with this option, or found automatically, the benchmark utility is build with this library as the reference implementation. **TBLIS** does not otherwise use or require a BLAS library.
 
