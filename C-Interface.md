@@ -127,7 +127,7 @@ where `op` is one of `REDUCE_SUM`, `REDUCE_MAX`, `REDUCE_MAX_ABS`, `REDUCE_MIN`,
 
 In all of the tensor interfaces, the `idx_[ABC]` arrays give the index strings of each tensor, from which the exact operation to be performed can be inferred via generalized Einstein summation. When `label_type` is `char` (the default), then these parameters may be string literals. The `scalar` and `conj` parameters are reset on output objects to one and zero respectively.
 
-Lastly, there are additional parameters `comm` and `cfg` in each function. The `cfg` parameter should almost always be `NULL` unless you really know what you are doing. The `comm` parameter may also be `NULL` to signal that **TBLIS** should perform the operation in parallel (if a thread model is enabled), but it may also be the global value `tblis_single` to request single-threaded execution, or a valid `tci_comm_t` (aliased as `tblis_comm`) object created with the [TCI](https://github.com/devinamatthews/tci) library which is packaged with **TBLIS**.
+Lastly, there are additional parameters `comm` and `cfg` in each function. The `cfg` parameter should almost always be `NULL` unless you really know what you are doing. The `comm` parameter may also be `NULL` to signal that **TBLIS** should perform the operation in parallel (if a thread model is enabled), but it may also be the global value `tblis_single` to request single-threaded execution, or a valid `tci_comm_t` (aliased as `tblis_comm`) object created with the [TCI](https://github.com/devinamatthews/tci) library which is packaged with **TBLIS** (see also [Threading](Threading)).
 
 ## Examples
 
