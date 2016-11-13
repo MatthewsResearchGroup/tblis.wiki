@@ -33,15 +33,15 @@ In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/
     * `amd` = `bulldozer,piledriver,excavator`
     * `x86` = `intel,amd`
 
-* `--with-length-type=type`
+* `--with-length-type=<type>`
 
     Use the ISO C type `type` as the type of length parameters. The default is `ptrdiff_t`.
 
-* `--with-stride-type=type`
+* `--with-stride-type=<type>`
 
     Use the ISO C type `type` as the type of stride parameters. The default is `ptrdiff_t`.
 
-* `--with-label-type=type`
+* `--with-label-type=<type>`
 
     Use the ISO C type `type` as the type of label strings. The default is `char`.
 
