@@ -12,9 +12,9 @@ In tensor notation, this is denoted:
 
 where *n<sub>x</sub>* is the length of index *x*. The indices *pqrs* are arbitrary, but are useful when defining tensor operations. The simplest tensor operations take one tensor as input and/or output. For example, the operation:
 
-![](https://latex.codecogs.com/gif.latex?A_%7Bpqrs%7D%20%3A%3D%20%5Calpha%20B_%7Bspqr%7D)
+![](https://latex.codecogs.com/gif.latex?B_%7Bpqrs%7D%20%3A%3D%20%5Calpha%20A_%7Bspqr%7D)
 
-takes each element of *B*, scales it by ![](https://latex.codecogs.com/gif.latex?%5Calpha), and writes it to a different element of *A* (the element written to is different because the indices are *transposed*, i.e. *permuted*). These kinds of operations are denoted unary or "level-1" operations in analogy with BLAS level-1 functions.
+takes each element of *A*, scales it by ![](https://latex.codecogs.com/gif.latex?%5Calpha), and writes it to a different element of *B* (the element written to is different because the indices are *transposed*, i.e. *permuted*). These kinds of operations are denoted unary or "level-1" operations in analogy with BLAS level-1 functions.
 
 The remaining tensor operations take two tensor as inputs and produce one output tensor. These are called binary or "level-3" operations (even though technically the matrix equivalent may be a level-2 BLAS operation in some cases). An example is:
 
@@ -22,7 +22,7 @@ The remaining tensor operations take two tensor as inputs and produce one output
 
 This is an example of *tensor contraction*, which is the tensor analogue of matrix multiplication. In this case, elements of *A* and *B* are multiplied together, and the products summed over the range of the *t* and *u* indices, then written to elements of *C*.
 
-For conciseness, the summation symbol is often dropped, and *generalized Einstein summation* is used instead. In this notation, all indices appearing in the output tensor are iterated over, and all other indices (those appearing only in one or more of the inputs) are summed over. This results in three distinct classes of indices for unary operations (*A*, *B*, and *AB*) and seven for binary operations (*A*, *B*, *C*, *AB*, *AC*, *BC*, and *ABC*). Based on which types of indices appear, different operations can be defined (note that if a tensor has no indices then it is replaced by a scalar, for example in a unary operation with no *B* or *AB* indices):
+For conciseness, the summation symbol is often dropped, and *generalized Einstein summation* is used instead. In this notation, all indices appearing in the output tensor are iterated over, and all other indices (those appearing only in one or more of the inputs) are summed over. This results in three distinct classes of indices for unary operations (*A*, *B*, and *AB*, where *A* is the input and *B* is the output) and seven for binary operations (*A*, *B*, *C*, *AB*, *AC*, *BC*, and *ABC*, where *A* and *B* are the inputs and *C* is the output). Based on which types of indices appear, different operations can be defined (note that if a tensor has no indices then it is replaced by a scalar, for example in a unary operation with no *B* or *AB* indices):
 
 | Index Types | Unary Operations | Index Types | Binary Operations |
 | ----------- | ---------------- | ----------- | ----------------- |
@@ -37,10 +37,10 @@ Currently, operations that are special cases of another operation (except where 
 
 | Operation | Classification | Definition |
 | --------- | -------------- | ---------- |
-|       add |       level-1t | |
-|       dot |       level-1t | |
-|    reduce |       level-1t | |
-|     scale |       level-1t | |
-|       set |       level-1t | |
-|      mult |       level-3t | |
+|       add |       level-1t | ![](https://latex.codecogs.com/gif.latex?B_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D%20&plus;%20%5Cbeta%20B_%7B%5Cldots%7D) |
+|       dot |       level-1t | ![](https://latex.codecogs.com/gif.latex?%5Cgamma%20%3A%3D%20A_%7B%5Cldots%7D%20B_%7B%5Cldots%7D) |
+|    reduce |       level-1t | ![](https://latex.codecogs.com/gif.latex?%5Cgamma%20%3A%3D%20op%28A_%7B%5Cldots%7D%29) |
+|     scale |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D) |
+|       set |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Calpha) |
+|      mult |       level-3t | ![](https://latex.codecogs.com/gif.latex?C_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D%20B_%7B%5Cldots%7D%20&plus;%20%5Cbeta%20C_%7B%5Cldots%7D) |
 
