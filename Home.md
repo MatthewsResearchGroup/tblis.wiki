@@ -4,7 +4,8 @@
 
 # Contents
 1. [Building and Installing](Building)
-2. [Using the C Interface](C Interface)
-3. [Using the C++ Interface](CXX Interface)
-4. [How TBLIS Works](Implementation)
-5. [Funding](Funding)
+1. [Tensor Operations)(Tensor Operations)
+1. [Using the C Interface](C Interface)
+1. [Using the C++ Interface](CXX Interface)
+1. [How TBLIS Works](Implementation)
+1. [Funding](Funding)
