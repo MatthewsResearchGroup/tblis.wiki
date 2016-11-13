@@ -137,6 +137,7 @@ stride_type stride_A = { 1,10,90,180};
 float data_A[10*9*2*5];
 tblis_tensor A;
 A.type = TYPE_FLOAT;
+//A.conj = false;  we don't have to set this for real types
 *(float*)A.scalar = 2.0;
 A.data = data_A;
 A.ndim = 4;
@@ -150,6 +151,7 @@ stride_type stride_B = {1,5,45};
 float data_B[5*9*2];
 tblis_tensor B;
 B.type = TYPE_FLOAT;
+//B.conj = false;  we don't have to set this for real types
 *(float*)B.scalar = 0.0;
 B.data = data_B;
 B.ndim = 3;
