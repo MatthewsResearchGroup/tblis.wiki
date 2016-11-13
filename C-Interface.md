@@ -122,3 +122,82 @@ void tblis_tensor_mult(const tblis_comm* comm, const tblis_config* cfg,
                        const tblis_tensor* B, const label_type* idx_B,
                              tblis_tensor* C, const label_type* idx_C);</pre></td></tr>
 </table>
+
+where `op` is one of `REDUCE_SUM`, `REDUCE_MAX`, `REDUCE_MAX_ABS`, `REDUCE_MIN`, `REDUCE_MIN_ABS`, `REDUCE_NORM_1 = REDUCE_SUM_ABS`, `REDUCE_NORM_2`, or `REDUCE_NORM_INF = REDUCE_MAX_ABS`. For `dot` and `reduce` the floating-point result is stored in `result` while for `reduce` with a max or min reduction the position of the extremal value is also returned in `idx`.
+
+In all of the tensor interfaces, the `idx_[ABC]` arrays give the index strings of each tensor, from which the exact operation to be performed can be inferred via generalized Einstein summation. When `label_type` is `char` (the default), then these parameters may be string literals. The `scalar` and `conj` parameters are reset on output objects to one and zero respectively.
+
+Lastly, there are additional parameters `comm` and `cfg` in each function. The `cfg` parameter should almost always be `NULL` unless you really know what you are doing. The `comm` parameter may also be `NULL` to signal that **TBLIS** should perform the operation in parallel (if a thread model is enabled), but it may also be the global value `tblis_single` to request single-threaded execution, or a valid `tci_comm_t` (aliased as `tblis_comm`) object created with the [TCI](https://github.com/devinamatthews/tci) library which is packaged with **TBLIS**.
+
+## Examples
+
+```C
+len_type    len_A    = {10, 9, 2,  5};
+stride_type stride_A = { 1,10,90,180};
+float data_A[10*9*2*5];
+tblis_tensor A;
+A.type = TYPE_FLOAT;
+*(float*)A.scalar = 2.0;
+A.data = data_A;
+A.ndim = 4;
+A.len = len_A;
+A.stride = stride_A;
+
+// initialize data_A...
+
+len_type    len_B    = {5,9, 2};
+stride_type stride_B = {1,5,45};
+float data_B[5*9*2];
+tblis_tensor B;
+B.type = TYPE_FLOAT;
+*(float*)B.scalar = 0.0;
+B.data = data_B;
+B.ndim = 3;
+B.len = len_B;
+B.stride = stride_B;
+
+// this overwrites B with a scaled permuted trace of A
+tblis_tensor_add(NULL, NULL, A, "ijkl", B, "ljk");
+```
+
+---
+
+```C
+len_type    len_A    = {10, 9, 2,  5};
+stride_type stride_A = { 1,10,90,180};
+double data_A[10*9*2*5];
+tblis_tensor A;
+A.type = TYPE_DOUBLE;
+*(double*)A.scalar = 1.0;
+A.data = data_A;
+A.ndim = 4;
+A.len = len_A;
+A.stride = stride_A;
+
+len_type    len_B    = {7,5, 9,  8};
+stride_type stride_B = {1,7,35,315};
+double data_B[7*5*9*8];
+tblis_tensor B;
+B.type = TYPE_DOUBLE;
+*(double*)B.scalar = 1.0;
+B.data = data_B;
+B.ndim = 4;
+B.len = len_B;
+B.stride = stride_B;
+
+len_type    len_C    = {7,2,10,  8};
+stride_type stride_C = {1,7,14,140};
+double data_B[7*2*10*8];
+tblis_tensor C;
+C.type = TYPE_DOUBLE;
+*(double*)B.scalar = 1.0;
+C.data = data_C;
+C.ndim = 4;
+C.len = len_C;
+C.stride = stride_C;
+
+// initialize data_A and data_B...
+
+// this computes C[abcd] += A[cebf] B[afed]
+tblis_tensor_mult(NULL, NULL, A, "cebf", B, "afed", C, "abcd");
+```
