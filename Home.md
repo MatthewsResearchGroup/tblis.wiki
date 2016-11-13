@@ -1,8 +1,8 @@
-### Overview
+# Overview
 
 **TBLIS** is a library and framework for performing tensor operations, especially tensor contraction, using *native* algorithms. In this context, *native* means that **TBLIS** does not translate tensor operations into matrix operations using the [BLAS](http://netlib.org/blas) libraries. Instead, **TBLIS** uses the philosophy of the [BLIS](https://github.com/flame/blis) framework to implement tensor contraction with essentially zero overhead compared to matrix multiplication. **TBLIS** also aims to offer a convenient C++ interface for tensors and tensor operations, as well as a stable C interface with high portability.
 
-### Contents
+# Contents
 1. [Building and Installing](Building)
 2. [Using the C Interface](C Interface)
 3. [Using the C++ Interface](CXX Interface)
