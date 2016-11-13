@@ -35,15 +35,15 @@ In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/
 
 * `--with-length-type=<type>`
 
-    Use the ISO C type `type` as the type of length parameters. The default is `ptrdiff_t`.
+    Use the ISO C type `type` as the type of length parameters (i.e. `len_type`). The default is `ptrdiff_t`.
 
 * `--with-stride-type=<type>`
 
-    Use the ISO C type `type` as the type of stride parameters. The default is `ptrdiff_t`.
+    Use the ISO C type `type` as the type of stride parameters (i.e. `stride_type`). The default is `ptrdiff_t`.
 
 * `--with-label-type=<type>`
 
-    Use the ISO C type `type` as the type of label strings. The default is `char`.
+    Use the ISO C type `type` as the type of label strings (i.e. `label_type`). The default is `char`.
 
 * `--with-blas[=<libs>]`
 
