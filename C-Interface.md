@@ -86,7 +86,8 @@ void tblis_matrix_reduce(const tblis_comm* comm, const tblis_config* cfg,
                          tblis_scalar* result, len_type* idx);
 
 void tblis_tensor_reduce(const tblis_comm* comm, const tblis_config* cfg,
-                         reduce_t op, const tblis_tensor* A, const label_type* idx_A,
+                         reduce_t op,
+                         const tblis_tensor* A, const label_type* idx_A,
                          tblis_scalar* result, len_type* idx);</pre></td></tr>
 
 <tr><td>scale</td><td><pre lang="C">
