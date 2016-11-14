@@ -17,277 +17,277 @@ The six basic [tensor operations](Tensor Operations) (and their matrix and vecto
 <table>
 <tr><th>Operation</th><th>Interface</th></tr>
 <tr><td>add</td><td><pre lang="C">
-template \<typename T\>
-void add(T alpha, const_row_view\<T\> A, T beta, row_view\<T\> B);
+template &lt;typename T&gt;
+void add(T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(single_t s,
-         T alpha, const_row_view\<T\> A, T beta, row_view\<T\> B);
+         T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(const communicator& comm,
-         T alpha, const_row_view\<T\> A, T beta, row_view\<T\> B);
+         T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
-template \<typename T\>
-void add(T alpha, const_matrix_view\<T\> A, T beta, matrix_view\<T\> B);
+template &lt;typename T&gt;
+void add(T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(single_t s,
-         T alpha, const_matrix_view\<T\> A, T beta, matrix_view\<T\> B);
+         T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(const communicator& comm,
-         T alpha, const_matrix_view\<T\> A, T beta, matrix_view\<T\> B);
+         T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
 
-template \<typename T\>
-void add(T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-         T  beta,       tensor_view\<T\> B, const label_type* idx_B);
+template &lt;typename T&gt;
+void add(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(single_t s,
-         T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-         T  beta,       tensor_view\<T\> B, const label_type* idx_B);
+         T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void add(const communicator& comm,
-         T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-         T  beta,       tensor_view\<T\> B, const label_type* idx_B);</pre></td></tr>
+         T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
 
 <tr><td>dot</td><td><pre lang="C">
-template \<typename T\>
-void dot(const_row_view\<T\> A, const_row_view\<T\> B, T& result);
+template &lt;typename T&gt;
+void dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(single_t s,
-         const_row_view\<T\> A, const_row_view\<T\> B, T& result);
+         const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(const communicator& comm,
-         const_row_view\<T\> A, const_row_view\<T\> B, T& result);
+         const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
-T dot(const_row_view\<T\> A, const_row_view\<T\> B);
+template &lt;typename T&gt;
+T dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(single_t s,
-      const_row_view\<T\> A, const_row_view\<T\> B);
+      const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(const communicator& comm,
-      const_row_view\<T\> A, const_row_view\<T\> B);
+      const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
 
-template \<typename T\>
-void dot(const_matrix_view\<T\> A, const_matrix_view\<T\> B, T& result);
+template &lt;typename T&gt;
+void dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(single_t s,
-         const_matrix_view\<T\> A, const_matrix_view\<T\> B, T& result);
+         const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(const communicator& comm,
-         const_matrix_view\<T\> A, const_matrix_view\<T\> B, T& result);
+         const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
 
-template \<typename T\>
-T dot(const_matrix_view\<T\> A, const_matrix_view\<T\> B);
+template &lt;typename T&gt;
+T dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(single_t s,
-      const_matrix_view\<T\> A, const_matrix_view\<T\> B);
+      const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(const communicator& comm,
-      const_matrix_view\<T\> A, const_matrix_view\<T\> B);
+      const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
 
-template \<typename T\>
-void dot(const_tensor_view\<T\> A, const label_type* idx_A,
-         const_tensor_view\<T\> B, const label_type* idx_B, T& result);
+template &lt;typename T&gt;
+void dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(single_t s,
-         const_tensor_view\<T\> A, const label_type* idx_A,
-         const_tensor_view\<T\> B, const label_type* idx_B, T& result);
+         const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void dot(const communicator& comm,
-         const_tensor_view\<T\> A, const label_type* idx_A,
-         const_tensor_view\<T\> B, const label_type* idx_B, T& result);
+         const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
 
-template \<typename T\>
-T dot(const_tensor_view\<T\> A, const label_type* idx_A,
-      const_tensor_view\<T\> B, const label_type* idx_B);
+template &lt;typename T&gt;
+T dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+      const_tensor_view&lt;T&gt; B, const label_type* idx_B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(single_t s,
-      const_tensor_view\<T\> A, const label_type* idx_A,
-      const_tensor_view\<T\> B, const label_type* idx_B);
+      const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+      const_tensor_view&lt;T&gt; B, const label_type* idx_B);
 
-template \<typename T\>
+template &lt;typename T&gt;
 T dot(const communicator& comm,
-      const_tensor_view\<T\> A, const label_type* idx_A,
-      const_tensor_view\<T\> B, const label_type* idx_B);</pre></td></tr>
+      const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+      const_tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
 
 <tr><td>reduce</td><td><pre lang="C">
-template \<typename T\>
-void reduce(reduce_t op, const_row_view\<T\> A, T& result, len_type& idx);
+template &lt;typename T&gt;
+void reduce(reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(single_t s,
-            reduce_t op, const_row_view\<T\> A, T& result, len_type& idx);
+            reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(const communicator& comm,
-            reduce_t op, const_row_view\<T\> A, T& result, len_type& idx);
+            reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(reduce_t op, const_row_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_row_view&lt;T&gt; A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(single_t s,
-                             reduce_t op, const_row_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(single_t s,
+                             reduce_t op, const_row_view&lt;T&gt; A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(const communicator& comm,
-                             reduce_t op, const_row_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(const communicator& comm,
+                             reduce_t op, const_row_view&lt;T&gt; A);
 
-template \<typename T\>
-void reduce(reduce_t op, const_matrix_view\<T\> A, T& result, len_type& idx);
+template &lt;typename T&gt;
+void reduce(reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(single_t s,
-            reduce_t op, const_matrix_view\<T\> A, T& result, len_type& idx)
+            reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx)
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(const communicator& comm,
-            reduce_t op, const_matrix_view\<T\> A, T& result, len_type& idx);
+            reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(reduce_t op, const_matrix_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(single_t s,
-                             reduce_t op, const_matrix_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(single_t s,
+                             reduce_t op, const_matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(const communicator& comm,
-                             reduce_t op, const_matrix_view\<T\> A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(const communicator& comm,
+                             reduce_t op, const_matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void reduce(reduce_t op, const_tensor_view\<T\> A, const label_type* idx_A,
+template &lt;typename T&gt;
+void reduce(reduce_t op, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
             T& result, len_type& idx);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(single_t s, reduce_t op,
-            const_tensor_view\<T\> A, const label_type* idx_A,
+            const_tensor_view&lt;T&gt; A, const label_type* idx_A,
             T& result, len_type& idx);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void reduce(const communicator& comm, reduce_t op,
-            const_tensor_view\<T\> A, const label_type* idx_A,
+            const_tensor_view&lt;T&gt; A, const label_type* idx_A,
             T& result, len_type& idx);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(reduce_t op,
-                             const_tensor_view\<T\> A, const label_type* idx_A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(reduce_t op,
+                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(single_t s, reduce_t op,
-                             const_tensor_view\<T\> A, const label_type* idx_A);
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(single_t s, reduce_t op,
+                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
-std::pair\<T,len_type\> reduce(const communicator& comm, reduce_t op,
-                             const_tensor_view\<T\> A, const label_type* idx_A);</pre></td></tr>
+template &lt;typename T&gt;
+std::pair&lt;T,len_type&gt; reduce(const communicator& comm, reduce_t op,
+                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
 <tr><td>scale</td><td><pre lang="C">
-template \<typename T\>
-void scale(T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void scale(T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(single_t s, T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void scale(single_t s, T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(const communicator& comm, T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void scale(const communicator& comm, T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void scale(T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(single_t s, T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void scale(single_t s, T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(const communicator& comm, T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void scale(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void scale(T alpha, tensor_view\<T\> A, const label_type* idx_A);
+template &lt;typename T&gt;
+void scale(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void scale(single_t s,
-           T alpha, tensor_view\<T\> A, const label_type* idx_A);
+           T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void scale(const communicator& comm,
-           T alpha, tensor_view\<T\> A, const label_type* idx_A);</pre></td></tr>
+           T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
 <tr><td>set</td><td><pre lang="C">
-template \<typename T\>
-void set(T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void set(T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(single_t s, T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void set(single_t s, T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(const communicator& comm, T alpha, row_view\<T\> A);
+template &lt;typename T&gt;
+void set(const communicator& comm, T alpha, row_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void set(T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(single_t s, T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void set(single_t s, T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(const communicator& comm, T alpha, matrix_view\<T\> A);
+template &lt;typename T&gt;
+void set(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
 
-template \<typename T\>
-void set(T alpha, tensor_view\<T\> A, const label_type* idx_A);
+template &lt;typename T&gt;
+void set(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void set(single_t s,
-         T alpha, tensor_view\<T\> A, const label_type* idx_A);
+         T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void set(const communicator& comm,
-         T alpha, tensor_view\<T\> A, const label_type* idx_A);</pre></td></tr>
+         T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
 <tr><td>mult</td><td><pre lang="C">
-template \<typename T\>
-void mult(T alpha, const_matrix_view\<T\> A, const_matrix_view\<T\> B,
-          T beta, matrix_view\<T\> C);
+template &lt;typename T&gt;
+void mult(T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
+          T beta, matrix_view&lt;T&gt; C);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void mult(single_t s,
-          T alpha, const_matrix_view\<T\> A, const_matrix_view\<T\> B,
-          T beta, matrix_view\<T\> C);
+          T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
+          T beta, matrix_view&lt;T&gt; C);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void mult(const communicator& comm,
-          T alpha, const_matrix_view\<T\> A, const_matrix_view\<T\> B,
-          T beta, matrix_view\<T\> C);
+          T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
+          T beta, matrix_view&lt;T&gt; C);
 
-template \<typename T\>
-void mult(T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-                   const_tensor_view\<T\> B, const label_type* idx_B,
-          T  beta,       tensor_view\<T\> C, const label_type* idx_C);
+template &lt;typename T&gt;
+void mult(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
+          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void mult(single_t s,
-          T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-                   const_tensor_view\<T\> B, const label_type* idx_B,
-          T  beta,       tensor_view\<T\> C, const label_type* idx_C);
+          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
+          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
 
-template \<typename T\>
+template &lt;typename T&gt;
 void mult(const communicator& comm,
-          T alpha, const_tensor_view\<T\> A, const label_type* idx_A,
-                   const_tensor_view\<T\> B, const label_type* idx_B,
-          T  beta,       tensor_view\<T\> C, const label_type* idx_C);</pre></td></tr>
+          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
+                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
+          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);</pre></td></tr>
 </table>
 
 # Containers and Views
