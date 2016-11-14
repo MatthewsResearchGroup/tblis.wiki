@@ -21,7 +21,7 @@ template &lt;typename T&gt;
 void add(T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
-void add(single_t s,
+void add(tblis::single,
          T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
@@ -32,7 +32,7 @@ template &lt;typename T&gt;
 void add(T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
-void add(single_t s,
+void add(tblis::single,
          T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
@@ -44,7 +44,7 @@ void add(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
          T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
 
 template &lt;typename T&gt;
-void add(single_t s,
+void add(tblis::single,
          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
          T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
 
@@ -58,7 +58,7 @@ template &lt;typename T&gt;
 void dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
 template &lt;typename T&gt;
-void dot(single_t s,
+void dot(tblis::single,
          const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
 template &lt;typename T&gt;
@@ -69,7 +69,7 @@ template &lt;typename T&gt;
 T dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
-T dot(single_t s,
+T dot(tblis::single,
       const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
@@ -80,7 +80,7 @@ template &lt;typename T&gt;
 void dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
 
 template &lt;typename T&gt;
-void dot(single_t s,
+void dot(tblis::single,
          const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
 
 template &lt;typename T&gt;
@@ -91,7 +91,7 @@ template &lt;typename T&gt;
 T dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
-T dot(single_t s,
+T dot(tblis::single,
       const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
 
 template &lt;typename T&gt;
@@ -103,7 +103,7 @@ void dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
          const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
 
 template &lt;typename T&gt;
-void dot(single_t s,
+void dot(tblis::single,
          const_tensor_view&lt;T&gt; A, const label_type* idx_A,
          const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
 
@@ -117,7 +117,7 @@ T dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
       const_tensor_view&lt;T&gt; B, const label_type* idx_B);
 
 template &lt;typename T&gt;
-T dot(single_t s,
+T dot(tblis::single,
       const_tensor_view&lt;T&gt; A, const label_type* idx_A,
       const_tensor_view&lt;T&gt; B, const label_type* idx_B);
 
@@ -131,7 +131,7 @@ template &lt;typename T&gt;
 void reduce(reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
 template &lt;typename T&gt;
-void reduce(single_t s,
+void reduce(tblis::single,
             reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
 template &lt;typename T&gt;
@@ -142,7 +142,7 @@ template &lt;typename T&gt;
 std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(single_t s,
+std::pair&lt;T,len_type&gt; reduce(tblis::single,
                              reduce_t op, const_row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
@@ -153,7 +153,7 @@ template &lt;typename T&gt;
 void reduce(reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx);
 
 template &lt;typename T&gt;
-void reduce(single_t s,
+void reduce(tblis::single,
             reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx)
 
 template &lt;typename T&gt;
@@ -164,7 +164,7 @@ template &lt;typename T&gt;
 std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(single_t s,
+std::pair&lt;T,len_type&gt; reduce(tblis::single,
                              reduce_t op, const_matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
@@ -176,7 +176,7 @@ void reduce(reduce_t op, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
             T& result, len_type& idx);
 
 template &lt;typename T&gt;
-void reduce(single_t s, reduce_t op,
+void reduce(tblis::single, reduce_t op,
             const_tensor_view&lt;T&gt; A, const label_type* idx_A,
             T& result, len_type& idx);
 
@@ -190,7 +190,7 @@ std::pair&lt;T,len_type&gt; reduce(reduce_t op,
                              const_tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(single_t s, reduce_t op,
+std::pair&lt;T,len_type&gt; reduce(tblis::single, reduce_t op,
                              const_tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
@@ -202,7 +202,7 @@ template &lt;typename T&gt;
 void scale(T alpha, row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-void scale(single_t s, T alpha, row_view&lt;T&gt; A);
+void scale(tblis::single, T alpha, row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
 void scale(const communicator& comm, T alpha, row_view&lt;T&gt; A);
@@ -211,7 +211,7 @@ template &lt;typename T&gt;
 void scale(T alpha, matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-void scale(single_t s, T alpha, matrix_view&lt;T&gt; A);
+void scale(tblis::single, T alpha, matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
 void scale(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
@@ -220,7 +220,7 @@ template &lt;typename T&gt;
 void scale(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
-void scale(single_t s,
+void scale(tblis::single,
            T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
@@ -232,7 +232,7 @@ template &lt;typename T&gt;
 void set(T alpha, row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-void set(single_t s, T alpha, row_view&lt;T&gt; A);
+void set(tblis::single, T alpha, row_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
 void set(const communicator& comm, T alpha, row_view&lt;T&gt; A);
@@ -241,7 +241,7 @@ template &lt;typename T&gt;
 void set(T alpha, matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
-void set(single_t s, T alpha, matrix_view&lt;T&gt; A);
+void set(tblis::single, T alpha, matrix_view&lt;T&gt; A);
 
 template &lt;typename T&gt;
 void set(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
@@ -250,7 +250,7 @@ template &lt;typename T&gt;
 void set(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
-void set(single_t s,
+void set(tblis::single,
          T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
 
 template &lt;typename T&gt;
@@ -263,7 +263,7 @@ void mult(T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
           T beta, matrix_view&lt;T&gt; C);
 
 template &lt;typename T&gt;
-void mult(single_t s,
+void mult(tblis::single,
           T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
           T beta, matrix_view&lt;T&gt; C);
 
@@ -278,7 +278,7 @@ void mult(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
           T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
 
 template &lt;typename T&gt;
-void mult(single_t s,
+void mult(tblis::single,
           T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
                    const_tensor_view&lt;T&gt; B, const label_type* idx_B,
           T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
