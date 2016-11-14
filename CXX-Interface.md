@@ -6,7 +6,7 @@ The **TBLIS** [C interface](C Interface) is complicated by requiring explicit us
 
 | Object Type | Tensor | Matrix | Vector |
 | ----------- | ------ | ------ | ------ |
-| container   | `tensor<T, Allocator=...>` | `matrix<T, Allocator=...>` | `row<T, Allocator=...>` |
+| container   | `tensor<T,Allocator=...>` | `matrix<T,Allocator=...>` | `row<T,Allocator=...>` |
 | const view | `const_tensor_view<T>` | `const_matrix_view<T>` | `const_row_view<T>` |
 | non-const view | `tensor_view<T>` | `matrix_view<T>` | `row_view<T>` |
 
