@@ -16,7 +16,7 @@ The six basic [tensor operations](Tensor Operations) (and their matrix and vecto
 
 <table>
 <tr><th>Operation</th><th>Interface</th></tr>
-<tr><td>add</td><td><pre lang="C">
+<tr><td>add</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void add(T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
 
@@ -53,7 +53,7 @@ void add(const communicator& comm,
          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
          T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
 
-<tr><td>dot</td><td><pre lang="C">
+<tr><td>dot</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
 
@@ -126,7 +126,7 @@ T dot(const communicator& comm,
       const_tensor_view&lt;T&gt; A, const label_type* idx_A,
       const_tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
 
-<tr><td>reduce</td><td><pre lang="C">
+<tr><td>reduce</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void reduce(reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
 
@@ -197,7 +197,7 @@ template &lt;typename T&gt;
 std::pair&lt;T,len_type&gt; reduce(const communicator& comm, reduce_t op,
                              const_tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
-<tr><td>scale</td><td><pre lang="C">
+<tr><td>scale</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void scale(T alpha, row_view&lt;T&gt; A);
 
@@ -227,7 +227,7 @@ template &lt;typename T&gt;
 void scale(const communicator& comm,
            T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
-<tr><td>set</td><td><pre lang="C">
+<tr><td>set</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void set(T alpha, row_view&lt;T&gt; A);
 
@@ -257,7 +257,7 @@ template &lt;typename T&gt;
 void set(const communicator& comm,
          T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
 
-<tr><td>mult</td><td><pre lang="C">
+<tr><td>mult</td><td><pre lang="C++">
 template &lt;typename T&gt;
 void mult(T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
           T beta, matrix_view&lt;T&gt; C);
