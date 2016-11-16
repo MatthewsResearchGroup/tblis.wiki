@@ -290,6 +290,32 @@ void mult(const communicator& comm,
           T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);</pre></td></tr>
 </table>
 
+The functions which take a `const communicator&` argument are parallelized over the given `tblis::communicator` (which is an alias of `tci::communicator`). See the [Threading](Threading) section for more details. Functions which take the global value `tblis::single` are single-threaded. The remaining functions are parallelized automatically over the current requested number of threads.
+
 # Containers and Views
+
+Tensor containers allocated data for the tensor upon construction or re-initialization, and deallocate the data when they are destroyed. Containers are also templated over the base data type and an optional STL-style allocator. The possible tensor constructors are:
+
+1. `tensor<T,Alloc>()`
+
+    Create an empty tensor. The tensor data should not be dereferenced. The object can be later re-initialized.
+
+2. `template <typename OAlloc> tensor<T,Alloc>(const tensor<T, OAlloc>&, Layout layout=DEFAULT)`
+3. `tensor<T,Alloc>(tensor<T,Alloc>&&)`
+
+    Copy (1) or move from (2) another tensor. When copying, the layout (see below) of the new tensor can be specified, which need not be the same as in the original tensor.
+
+4. `varray(const varray_view<T>& other, Layout layout=DEFAULT)`
+5. `varray(const const_varray_view<T>& other, Layout layout=DEFAULT)`
+
+    Copy the data referenced by a tensor view, optionally specifying the layout of the new tensor.
+
+6. `template <typename U> explicit varray(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
+
+    Create a tensor with index lengths from the supplied `std::vector` of any integral type. The number of dimensions is assumed from the length of the vector. The tensor is filled with the specified value, and laid out according to the specified data layout. The layout ROW_MAJOR specifies generalized row-major storage, in which the last index has a unit stirdes. The layout COLUMN_MAJOR specifies generalized column-major storage, in which the first index has a unit stride. The layout DEFAULT specifies one of these layouts based on configuration parameters.
+
+7. `template <typename U> varray(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
+
+    Create a tensor as in (6), but do not initialize the tensor data.
 
 # Examples
