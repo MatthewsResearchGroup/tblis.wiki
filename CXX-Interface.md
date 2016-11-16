@@ -294,43 +294,43 @@ The functions which take a `const communicator&` argument are parallelized over 
 
 # Containers and Views
 
-Tensor containers allocated data for the tensor upon construction or reinitialization, and deallocate the data when they are destroyed. Containers are also templated over the base data type and an optional STL-style allocator. The possible tensor constructors and reinitializers are:
+Tensor (and matrix and vector) containers allocated data for the tensor upon construction or reinitialization, and deallocate the data when they are destroyed. Containers are also templated over the base data type and an optional STL-style allocator. The possible tensor constructors and reinitializers are:
 
 1.  `tensor<T,Alloc>()`
 
-    `reset()`
+    `void reset()`
 
     Create an empty tensor. The tensor data should not be dereferenced. The object can be later reinitialized.
 
 2.  `template <typename OAlloc> tensor<T,Alloc>(const tensor<T,OAlloc>& other, Layout layout=DEFAULT)`
 
-    `template <typename OAlloc> reset(const tensor<T,OAlloc>& other, Layout layout=DEFAULT)`
+    `template <typename OAlloc> void reset(const tensor<T,OAlloc>& other, Layout layout=DEFAULT)`
 
 3.  `tensor<T,Alloc>(tensor<T,Alloc>&& other)`
 
-    `reset(tensor<T,Alloc>&& other)`
+    `void reset(tensor<T,Alloc>&& other)`
 
     Copy (2) or move from (3) another tensor. When copying, the layout (see below) of the new tensor can be specified, which need not be the same as in the original tensor. If no layout is given it is inherited from the original tensor.
 
 4.  `tensor<T,Alloc>(const tensor_view<T>& other, Layout layout=DEFAULT)`
 
-    `reset(const tensor_view<T>& other, Layout layout=DEFAULT)`
+    `void reset(const tensor_view<T>& other, Layout layout=DEFAULT)`
 
 5.  `tensor<T,Alloc>(const const_tensor_view<T>& other, Layout layout=DEFAULT)`
 
-    `reset(const const_tensor_view<T>& other, Layout layout=DEFAULT)`
+    `void reset(const const_tensor_view<T>& other, Layout layout=DEFAULT)`
 
     Copy the data referenced by a tensor view, optionally specifying the layout of the new tensor. If no layout is given the default (either `ROW_MAJOR` or `COLUMN_MAJOR`) is used.
 
 6.  `template <typename U> explicit tensor<T,Alloc>(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
 
-    `template <typename U> reset(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
+    `template <typename U> void reset(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
 
     Create a tensor with index lengths from the supplied `std::vector` of any integral type. The lengths may be given as an initializer list, which is implicitly converted. The number of dimensions is assumed from the length of the vector. The tensor is filled with the specified value, and laid out according to the specified data layout. The layout `ROW_MAJOR` specifies generalized row-major storage, in which the last index has a unit stirdes. The layout `COLUMN_MAJOR` specifies generalized column-major storage, in which the first index has a unit stride. The layout `DEFAULT` specifies one of these layouts based on configuration parameters.
 
 7. `template <typename U> tensor<T,Alloc>(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
 
-   `template <typename U> reset(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
+   `template <typename U> void reset(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
 
     Create a tensor as in (6), but do not initialize the tensor data.
 
@@ -380,152 +380,90 @@ Tensor containers support a range of accessor and data manipulation operations:
 
 *   `template <typename U> void lower(const std::vector<U>& split)`
 
-    Reduce the dimensionality of the tensor. The number of dimensions in the tensor becomes the size of `split` plus one. The values in `split` specify 
+    Reduce the dimensionality of the tensor. The number of dimensions in the tensor becomes the size of `split` plus one. The values in `split` specify the boundaries between the new dimensions. For example, `split = {1,3,4}` on a 6-dimensional tensor will yield a four-dimensional tensor, with the mapping dimension mapping `0 -> {0}, 1 -> {1,2}, 2 -> {3}, 3 -> {4,5}`.
 
-            varray_view<T> lowered(const std::vector<unsigned>& split)
-            {
-                return base::lowered(split);
-            }
+*   `template <typename U> tensor_view<T> lowered(const std::vector<U>& split)`
 
-            template <typename U>
-            detail::enable_if_integral_t<U,varray_view<T>>
-            lowered(const std::vector<U>& split)
-            {
-                return base::lowered(split);
-            }
+    `template <typename U> const_tensor_view<T> lowered(const std::vector<U>& split) const`
 
-            const_varray_view<T> lowered(const std::vector<unsigned>& split) const
-            {
-                return base::lowered(split);
-            }
+    Returns a new const or non-const tensor view of lower dimensionality, as in `tensor::lower`.
 
-            template <typename U>
-            detail::enable_if_integral_t<U,const_varray_view<T>>
-            lowered(const std::vector<U>& split) const
-            {
-                return base::lowered(split);
-            }
+*   `void rotate(unsigned dim, idx_type shift)`
 
-            using base::rotate_dim;
-            using base::rotate;
+    Perform a signed rotation along dimension dim. The new location of element `[i_0,i_1,...,i_dim,...]` will be `[i_0,i_1,...,i_dim-shift,...]`.
 
-            reference front()
-            {
-                return base::front();
-            }
+*   `template <typename U> void rotate(const std::vector<U>& shift)`
 
-            const_reference front() const
-            {
-                return base::front();
-            }
+    Perform a signed rotation along each dimension, with the per-dimension shifts provided in the `std::vector` or initializer list `shift`. The new location of element `[i_0,i_1,...]` will be `[i_0-shift[0],i_1-shift[1],...]`.
 
-            varray_view<T> front(unsigned dim)
-            {
-                return base::front(dim);
-            }
+*   `T& front()`
 
-            const_varray_view<T> front(unsigned dim) const
-            {
-                return base::front(dim);
-            }
+    `const T& front() const`
 
-            reference back()
-            {
-                return base::back();
-            }
+    For a one-dimensional tensor, return the first element.
 
-            const_reference back() const
-            {
-                return base::back();
-            }
+*   `tensor_view<T> front(unsigned dim)`
 
-            varray_view<T> back(unsigned dim)
-            {
-                return base::back(dim);
-            }
+    `const_tensor_view<T> front(unsigned dim) const`
 
-            const_varray_view<T> back(unsigned dim) const
-            {
-                return base::back(dim);
-            }
+    For an `n`-dimensional tensor, return a view referencing the first `n-1`-dimensional slice along dimension `dim`.
 
-            template <typename... Args>
-            detail::enable_if_t<detail::are_indices_or_slices<Args...>::value &&
-                                !detail::are_convertible<idx_type, Args...>::value,
-                                varray_view<T>>
-            operator()(Args&&... args)
-            {
-                return base::operator()(std::forward<Args>(args)...);
-            }
+*   `T& back()`
 
-            template <typename... Args>
-            detail::enable_if_t<detail::are_indices_or_slices<Args...>::value &&
-                                !detail::are_convertible<idx_type, Args...>::value,
-                                const_varray_view<T>>
-            operator()(Args&&... args) const
-            {
-                return base::operator()(std::forward<Args>(args)...);
-            }
+    `const T& back() const`
 
-            template <typename... Args>
-            detail::enable_if_t<detail::are_convertible<idx_type, Args...>::value,
-                                reference>
-            operator()(Args&&... args)
-            {
-                return base::operator()(std::forward<Args>(args)...);
-            }
+    For a one-dimensional tensor, return the last element.
 
-            template <typename... Args>
-            detail::enable_if_t<detail::are_convertible<idx_type, Args...>::value,
-                                const_reference>
-            operator()(Args&&... args) const
-            {
-                return base::operator()(std::forward<Args>(args)...);
-            }
+*   `tensor_view<T> back(unsigned dim)`
 
-            pointer data()
-            {
-                return base::data();
-            }
+    `const_tensor_view<T> back(unsigned dim) const`
 
-            const_pointer data() const
-            {
-                return base::data();
-            }
+    For an `n`-dimensional tensor, return a view referencing the last `n-1`-dimensional slice along dimension `dim`.
 
-            idx_type length(unsigned dim) const
-            {
-                return base::length(dim);
-            }
+*   `template <typename... Args> T& operator()(Args&&... args)`
 
-            const std::vector<idx_type>& lengths() const
-            {
-                return base::lengths();
-            }
+    `template <typename... Args> const T& operator()(Args&&... args) const`
 
-            stride_type stride(unsigned dim) const
-            {
-                return base::stride(dim);
-            }
+    Not yet implemented.
 
-            const std::vector<stride_type>& strides() const
-            {
-                return base::strides();
-            }
+*   `template <typename... Args> tensor_view<T> operator()(Args&&... args)`
 
-            unsigned dimension() const
-            {
-                return base::dimension();
-            }
+    `template <typename... Args> const_tensor_view<T> operator()(Args&&... args) const`
 
-            void swap(varray& other)
-            {
-                using std::swap;
-                base::swap(other);
-                swap(size_,   other.size_);
-                swap(layout_, other.layout_);
-            }
+    Not yet implemented.
 
-            friend void swap(varray& a, varray& b)
+*   `T* data()`
+
+    `const T* data() const`
+
+    Return a pointer to the origin element (i.e. the element with all index values zero).
+
+*   `idx_type length(unsigned dim) const`
+
+    Return the length of dimension `dim`.
+
+*   `const std::vector<idx_type>& lengths() const`
+
+    Return the lengths of all dimensions.
+
+*   `stride_type stride(unsigned dim) const`
+
+    Return the stride of dimension `dim`.
+
+*   `const std::vector<stride_type>& strides() const`
+
+    Return the strides of all dimensions.
+
+*   `unsigned dimension() const`
+
+    Return the number of dimensions.
+
+*   `void swap(tensor<T,Alloc>& other)`
+
+    Swap this tensor with another. Everything is swapped, including data and layout. `swap` is also available as a free function accessible via ADL.
+
+Tensor views support a very similar interface to tensor containers, except that they do not own the data that they reference. Additionally, views may be shifted and resized essentially for free, although the user must prevent views from accessing data outside the bounds of the underlying tensor data. Tensor view constructors are:
+
+1.  `TODO`
 
 # Examples
