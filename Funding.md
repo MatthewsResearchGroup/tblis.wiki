@@ -1,1 +1,1 @@
-TODO
+**TBLIS** is funded in part by the National Science Foundation (grants ACI-1148125/1340293 and ACI-1550493), and by grants from the [Arnold and Mabel Beckman Foundation](http://www.beckman-foundation.org/) and [Intel Corporation](https://www.intel.com/).
