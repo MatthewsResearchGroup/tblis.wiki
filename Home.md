@@ -8,4 +8,5 @@
 1. [Using the C Interface](C Interface)
 1. [Using the C++ Interface](CXX Interface)
 1. [How TBLIS Works](Implementation)
+1. [Research](Research)
 1. [Funding](Funding)
