@@ -79,7 +79,7 @@ where the letter `s`, `d`, `c`, or `z` indicates `type = float`, `type = double`
 
 ## Operations
 
-The seven basic [tensor operations](Tensor Operations) (and their matrix and vector counterparts) are accessible via:
+The seven basic [tensor operations](Tensor-Operations) (and their matrix and vector counterparts) are accessible via:
 
 <table>
 <tr><th>Operation</th><th>Interface</th></tr>
