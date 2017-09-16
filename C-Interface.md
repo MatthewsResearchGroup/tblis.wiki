@@ -54,8 +54,6 @@ For matrices and vectors the parameters are essentially the same with the specia
 Scalar, vector, matrix, and tensor objects can be initialized with one of the following helper functions:
 
 ```C
-
-
 void tblis_init_scalar_[sdcz](tblis_scalar* s, type value);
 
 void tblis_init_vector_scaled_[sdcz](tblis_vector* v, type scalar,
@@ -76,6 +74,8 @@ void tblis_init_tensor_scaled_[sdcz](tblis_tensor* t, type scalar, unsigned ndim
 void tblis_init_tensor_[sdcz](tblis_tensor* t, unsigned ndim, len_type* len, type* data,
                               stride_type* stride);
 ```
+
+where the letter `s`, `d`, `c`, or `z` indicates `type = float`, `type = double`, `type = scomplex`, or `type = dcomplex` respectively.
 
 ## Operations
 
