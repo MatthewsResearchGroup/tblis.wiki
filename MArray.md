@@ -1,5 +1,3 @@
-#MArray
-
 **MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and may be used through the `tblis` namespace. **MArray** provides several categories of tensor utilities:
 
 - Container and view classes (both fixed and variable dimension).
