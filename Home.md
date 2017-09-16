@@ -10,6 +10,7 @@ Springer and Bientinesi have concurrently developed a similar algorithm for nati
 1. [Building and Installing](Building)
 1. [Tensor Operations](Tensor-Operations)
 1. [Using the C Interface](C-Interface)
+1. [MArray](MArray)
 1. [Using the C++ Interface](CXX-Interface)
 1. [How TBLIS Works](Implementation)
 1. [Research](Research)
