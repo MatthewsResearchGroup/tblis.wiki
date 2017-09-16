@@ -59,7 +59,7 @@ void tblis_init_scalar_[sdcz](tblis_scalar* s, type value);
 void tblis_init_vector_scaled_[sdcz](tblis_vector* v, type scalar,
                                      len_type n, type* data, stride_type inc);
 
-void tblis_init_vector_[sdcz](tblis_vector* v, len_type n, type* data,stride_type inc);
+void tblis_init_vector_[sdcz](tblis_vector* v, len_type n, type* data, stride_type inc);
 
 void tblis_init_matrix_scaled_[sdcz](tblis_matrix* mat, type scalar,
                                      len_type m, len_type n, type* data,
@@ -143,7 +143,7 @@ void tblis_tensor_set(const tblis_comm* comm, const tblis_config* cfg,
                       const tblis_scalar* alpha,
                       tblis_tensor* A, const label_type* idx_A);</pre></td></tr>
 
-<tr><td>set</td><td><pre lang="C">
+<tr><td>shift</td><td><pre lang="C">
 void tblis_vector_shift(const tblis_comm* comm, const tblis_config* cfg,
                         const tblis_scalar* alpha, tblis_vector* A);
 
@@ -174,34 +174,18 @@ Lastly, there are additional parameters `comm` and `cfg` in each function. The `
 
 ## Examples
 
-TODO: update to use constructors
-
 ```C
-len_type    len_A[]    = {10, 9, 2,  5};
-stride_type stride_A[] = { 1,10,90,180};
 float data_A[10*9*2*5];
 tblis_tensor A;
-A.type = TYPE_FLOAT;
-//A.conj = false;  we don't have to set this for real types
-*(float*)&A.scalar = 2.0;
-A.data = data_A;
-A.ndim = 4;
-A.len = len_A;
-A.stride = stride_A;
+tblis_init_tensor_scaled_s(&A, 2.0f, 4, (len_type*){10, 9, 2, 5},
+                           data_A, (stride_type*){1, 10, 90, 180});
 
 // initialize data_A...
 
-len_type    len_B[]    = {5,9, 2};
-stride_type stride_B[] = {1,5,45};
 float data_B[5*9*2];
 tblis_tensor B;
-B.type = TYPE_FLOAT;
-//B.conj = false;  we don't have to set this for real types
-*(float*)&B.scalar = 0.0;
-B.data = data_B;
-B.ndim = 3;
-B.len = len_B;
-B.stride = stride_B;
+tblis_init_tensor_scaled_s(&B, 0.0f, 3, (len_type*){5, 9, 2},
+                           data_B, (stride_type*){1, 5, 45});
 
 // this overwrites B with a scaled permuted trace of A
 tblis_tensor_add(NULL, NULL, &A, "ijkl", &B, "ljk");
@@ -210,38 +194,20 @@ tblis_tensor_add(NULL, NULL, &A, "ijkl", &B, "ljk");
 ---
 
 ```C
-len_type    len_A[]    = {10, 9, 2,  5};
-stride_type stride_A[] = { 1,10,90,180};
 double data_A[10*9*2*5];
 tblis_tensor A;
-A.type = TYPE_DOUBLE;
-*(double*)&A.scalar = 1.0;
-A.data = data_A;
-A.ndim = 4;
-A.len = len_A;
-A.stride = stride_A;
+tblis_init_tensor_d(&A, 4, (len_type*){10, 9, 2, 5},
+                    data_A, (stride_type*){1, 10, 90, 180});
 
-len_type    len_B[]    = {7,5, 9,  8};
-stride_type stride_B[] = {1,7,35,315};
 double data_B[7*5*9*8];
 tblis_tensor B;
-B.type = TYPE_DOUBLE;
-*(double*)&B.scalar = 1.0;
-B.data = data_B;
-B.ndim = 4;
-B.len = len_B;
-B.stride = stride_B;
+tblis_init_tensor_d(&B, 4, (len_type*){7, 5, 9, 8},
+                    data_B, (stride_type*){1, 7, 35, 315});
 
-len_type    len_C[]    = {7,2,10,  8};
-stride_type stride_C[] = {1,7,14,140};
 double data_B[7*2*10*8];
 tblis_tensor C;
-C.type = TYPE_DOUBLE;
-*(double*)&B.scalar = 1.0;
-C.data = data_C;
-C.ndim = 4;
-C.len = len_C;
-C.stride = stride_C;
+tblis_init_tensor_d(&C, 4, (len_type*){7, 2, 10, 8},
+                    data_C, (stride_type*){1, 7, 14, 140});
 
 // initialize data_A and data_B...
 
