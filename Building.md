@@ -10,7 +10,7 @@ The `configure` script takes a variety of options, some of which are described i
 
 ### Supported Operating Systems and Architectures
 
-**TBLIS** supports Linux, Apple OSX/macOS, and probably works on other UNIXes. **TBLIS** also probably works on Cygwin, but does not otherwise support Microsoft Windows. **TBLIS** contains optimized kernels for a variety of Intel, AMD, ARM, IBM, and other architectures. A full list of architecture configurations is given in the [next](#config-opts) section. Additionally, **TBLIS** can be compiled simultaneously for multiple architectures, and the appropriate kernel can be selected at run-time. By default, **TBLIS** builds all of the binary-compatible configurations for the detected host hardware.
+**TBLIS** supports Linux, Apple OSX/macOS, and probably works on other UNIXes. **TBLIS** also probably works on Cygwin, but does not otherwise support Microsoft Windows. **TBLIS** contains optimized kernels for a variety of Intel and AMD architectures. A full list of architecture configurations is given in the [next](#config-opts) section. Additionally, **TBLIS** can be compiled simultaneously for multiple architectures, and the appropriate kernel can be selected at run-time. By default, **TBLIS** builds all of the binary-compatible configurations for the detected host hardware.
 
 ### Supported Compilers
 
@@ -28,7 +28,7 @@ In addition to the usual GNU `configure` options for a library (`--prefix`, `CC/
 
 * `--enable-config=<config>`
 
-    Build one or more specific configurations (i.e. specific architectures). `config` may be one or more (given as a comma-separated list) of `armv7a`, `armv8a`, `bgq`, `bulldozer`, `excavator`, `cortex-a15`, `cortex-a9`, `core2`, `haswell`, `knl`, `loongson3a`, `mic`, `piledriver`, `power7`, `reference`, `sandybridge`, and `auto`. The default is `auto` which builds all configurations that are binary-compatible with the host hardware. The following meta-configurations are also accepted:
+    Build one or more specific configurations (i.e. specific architectures). `config` may be one or more (given as a comma-separated list) of `bulldozer`, `excavator`, `core2`, `haswell`, `knl`, `piledriver`, `reference`, `sandybridge`, and `auto`. The default is `auto` which builds all configurations that are binary-compatible with the host hardware. The following meta-configurations are also accepted:
     * `intel` = `core2,sandybridge,haswell,knl`
     * `amd` = `bulldozer,piledriver,excavator`
     * `x86` = `intel,amd`
