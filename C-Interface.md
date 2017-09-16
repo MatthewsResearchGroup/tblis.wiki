@@ -63,14 +63,15 @@ void tblis_init_vector_scaled_[sdcz](tblis_vector* v, type scalar,
 
 void tblis_init_vector_[sdcz](tblis_vector* v, len_type n, type* data,stride_type inc);
 
-void tblis_init_matrix_scaled_[sdcz](tblis_matrix* mat, type scalar, len_type m, len_type n,
-                                     type* data, stride_type rs, stride_type cs);
+void tblis_init_matrix_scaled_[sdcz](tblis_matrix* mat, type scalar,
+                                     len_type m, len_type n, type* data,
+                                     stride_type rs, stride_type cs);
 
 void tblis_init_matrix_[sdcz](tblis_matrix* mat, len_type m, len_type n, type* data,
                               stride_type rs, stride_type cs);
 
-void tblis_init_tensor_scaled_[sdcz](tblis_tensor* t, type scalar,
-                                     unsigned ndim, len_type* len, type* data, stride_type* stride);
+void tblis_init_tensor_scaled_[sdcz](tblis_tensor* t, type scalar, unsigned ndim,
+                                     len_type* len, type* data, stride_type* stride);
 
 void tblis_init_tensor_[sdcz](tblis_tensor* t, unsigned ndim, len_type* len, type* data,
                               stride_type* stride);
