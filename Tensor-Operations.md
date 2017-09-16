@@ -42,7 +42,7 @@ Currently, operations that are special cases of another operation (except where 
 |    reduce |       level-1t | ![](https://latex.codecogs.com/gif.latex?%5Cgamma%20%3A%3D%20op%28A_%7B%5Cldots%7D%29) |
 |     scale |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D) |
 |       set |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Calpha) |
-|     shift |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D%20&plus;%20%5Cbeta) |
+|     shift |       level-1t | ![](https://latex.codecogs.com/gif.latex?A_%7B%5Cldots%7D%20%3A%3D%20%5Cbeta%20&plus;%20%5Calpha%20A_%7B%5Cldots%7D) |
 |      mult |       level-3t | ![](https://latex.codecogs.com/gif.latex?C_%7B%5Cldots%7D%20%3A%3D%20%5Calpha%20A_%7B%5Cldots%7D%20B_%7B%5Cldots%7D%20&plus;%20%5Cbeta%20C_%7B%5Cldots%7D) |
 
 where ... denotes an arbitrary set of indices. Note that `dot` has been moved to level-1t to continue the analogy to BLAS, and that the definition of `reduce` has been expanded to include other reductions such as min/max, l<sub>p</sub> norms, etc. These are the basic operations exported by **TBLIS**, in addition to vector (level-1v, i.e. BLAS1) and matrix (level-1m and level-3m = GEMM) equivalents.
