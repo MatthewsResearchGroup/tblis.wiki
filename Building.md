@@ -14,7 +14,7 @@ The `configure` script takes a variety of options, some of which are described i
 
 ### Supported Compilers
 
-- Intel C/C++ compiler version 15+. Note that version 17 is known to produce an internal compiler error :(.
+- Intel C/C++ compiler version 15+.
 - GCC version 4.8+ (except [4.8.4](https://stackoverflow.com/questions/14368744/does-lambda-capture-support-variadic-template-arguments)). Version 5+ is recommended.
 - LLVM clang version 3.3+, but 3.8+ is recommended since it supports OpenMP.
 
