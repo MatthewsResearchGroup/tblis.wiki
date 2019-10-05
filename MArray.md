@@ -63,6 +63,8 @@
     - `shifted_up(dim)` Equivalent to `x.shifted(dim, -x.length(dim))`.
     - `permuted(perm)` Return a permuted view. For example: `auto B = A.permuted({2,0,1})` implies `B(z,x,y) == A(x,y,z)`.
     - `lowered(split)` Return a view with possibly lower dimensionality. The `i`th dimension of the view is the aggregate of dimensions `split[i],...,split[i+1]-1`. Thus the number of dimensions in the new view is the number of splits minus one. `split` must be in ascending order.
+    - `reversed()` Return a view where the order of elements along each dimension is reversed.
+    - `reversed(dim)` Return a view where the order of elements along dimension `dim` is reversed.
 
 - Element Access
     - `operator()(idx0, idx1, ...)` Return a reference to the element with the specified indices. All parameters must be integral types.
@@ -89,6 +91,46 @@
     - `strides(lengths, layout)` Return the strides for a tensor with the given lengths and the given layout.
     - `size(lengths)` Return the number of elements in a tensor with the given lengths.
     - `is_contiguous(lengths, strides)` Returns a `std::pair<bool,stride_type>`. The first member is true if the tensor specified by the given lengths and strides is contiguous, i.e. elements are arranged consecutively in memory. The second member gives the total number of elements if the tensor is contiguous.
+
+### Variable-dimension Views: MArray::varray_view<T>
+
+`T` is the type of individual tensor elements, if it is const-qualified then the view is read-only.
+
+- Constructors
+    - `varray_view()` Create a 0-dimensional view. While a zero-dimensional tensor should technically be a scalar (1 element), this instance has no accessible elements.
+    - `varray_view(lengths, ptr)` Create a view with the given lengths and the given base pointer (pointer to the element with all zero indices). The number of dimensions is automatically determined.
+    - `varray_view(lengths, ptr, layout)` Create a view with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `varray_view(lengths, ptr, strides)` Create a view with the specified data structure given by `lengths` and `strides`. `strides[i]` is the distance in memory between elements along dimension `i`.
+    - `varray_view(other)` Create a view of the tensor `other`, which can be either a container or another view.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor.
+
+- Front/Back
+- Assignment
+- Views
+- Element Access
+- Iteration
+- Structure and Data
+- Printing
+- Static Helper Functions
+    - All functions in these categories are the same as for `varray<T>`. (Note that the Push/Pop functions are not included).
+
+- Mutation
+    - `shift(shifts)` Shift the current view in-place, as in `shifted(shifts)`.
+    - `shift(dim, shift)` Shift the current view in-place, as in `shifted(dim, shift)`.
+    - `shift_down(dim)` Shift the current view in-place, as in `shifted_down(dim)`.
+    - `shift_up(dim)` Shift the current view in-place, as in `shift_up(dim)`.
+    - `permute(perm)` Permute the current view in-place, as in `permuted(perm)`.
+    - `lower(splits)` Replace the current view with a lower-dimensional view, as in `lowered(splits)`.
+    - `reverse()` Reverse each dimension of the view, as in `reversed()`.
+    - `reverse(dim)` Reverse dimension `dim` of the view, as in `reversed(dim)`.
+    - `data(ptr)` Change the base pointer. The old pointer is returned.
+    - `length(dim, len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride(dim, str)` Change the stride for dimension `dim`. The old stride is returned.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and pointer of this view with `other`, which must be precisely the same type.
 
 ### Fixed-dimension Containers: MArray::marray<T,N,Allocator>
 
@@ -170,6 +212,9 @@
     - `transposed()` (2-dimensional tensors only) Equivalent to `permuted({1,0})`.
     - `T()` (2-dimensional tensors only) Equivalent to `permuted({1,0})`.
     - `lowered<ndim>(split)` Return a view with possibly lower dimensionality. The `i`th dimension of the view is the aggregate of dimensions `split[i],...,split[i+1]-1`. Thus the number of dimensions in the new view is the number of splits minus one and must be equal to `ndim`. `split` must be in ascending order.
+    - `reversed()` Return a view where the order of elements along each dimension is reversed.
+    - `reversed(dim)` Return a view where the order of elements along dimension `dim` is reversed.
+    - `reversed<dim>()` Return a view where the order of elements along dimension `dim` is reversed.
 
 - Iterators
     - `cbegin()` Return an iterator of the first dimension. This iterator has its own `[cr]begin()` and `[cr]end()` functions to access iterators over successive dimensions. Iterators over the final dimension can be dereferenced to yield references to elements, while intermediate iterators can be dereferenced to yield sliced views(). This version returns an iterator that yields const-qualified references or views.
@@ -210,6 +255,52 @@
     - `strides(lengths, layout)` Return the strides for a tensor with the given lengths and the given layout.
     - `size(lengths)` Return the number of elements in a tensor with the given lengths.
     - `is_contiguous(lengths, strides)` Returns a `std::pair<bool,stride_type>`. The first member is true if the tensor specified by the given lengths and strides is contiguous, i.e. elements are arranged consecutively in memory. The second member gives the total number of elements if the tensor is contiguous.
+
+### Fixed-dimension Views: MArray::marray_view<T,N>
+
+`T` is the type of individual tensor elements, if it is const-qualified then the view is read-only. `N` is the number of dimensions.
+
+- Constructors
+    - `marray_view()` Create a view with all zero lengths, it has no accessible elements.
+    - `marray_view(lengths, ptr)` Create a view with the given lengths and the given base pointer (pointer to the element with all zero indices).
+    - `marray_view(lengths, ptr, layout)` Create a view with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `marray_view(lengths, ptr, strides)` Create a view with the specified data structure given by `lengths` and `strides`. `strides[i]` is the distance in memory between elements along dimension `i`.
+    - `marray_view(other)` Create a view of the tensor `other`, which can be either a container or another view.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor.
+
+- Front/Back
+- Assignment
+- Views
+- Element Access
+- Iteration
+- Structure and Data
+- Printing
+- Static Helper Functions
+    - All functions in these categories are the same as for `varray<T>`. (Note that the Push/Pop functions are not included).
+
+- Mutation
+    - `shift(shifts)` Shift the current view in-place, as in `shifted(shifts)`.
+    - `shift(dim, shift)` Shift the current view in-place, as in `shifted(dim, shift)`.
+    - `shift_down(dim)` Shift the current view in-place, as in `shifted_down(dim)`.
+    - `shift_up(dim)` Shift the current view in-place, as in `shift_up(dim)`.
+    - `shift<dim>(shift)` Shift the current view in-place, as in `shifted<dim>(shift)`.
+    - `shift_down<dim>()` Shift the current view in-place, as in `shifted_down<dim>()`.
+    - `shift_up<dim>()` Shift the current view in-place, as in `shift_up<dim>()`.
+    - `permute(perm)` Permute the current view in-place, as in `permuted(perm)`.
+    - `transpose()` (2-dimensional views only) Transpose the view in-place, as in `transposed()`.
+    - `reverse()` Reverse each dimension of the view, as in `reversed()`.
+    - `reverse(dim)` Reverse dimension `dim` of the view, as in `reversed(dim)`.
+    - `reverse<dim>()` Reverse dimension `dim` of the view, as in `reversed<dim>()`.
+    - `data(ptr)` Change the base pointer. The old pointer is returned.
+    - `length(dim, len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride(dim, str)` Change the stride for dimension `dim`. The old stride is returned.
+    - `length<dim>(len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride<dim>(str)` Change the stride for dimension `dim`. The old stride is returned.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and pointer of this view with `other`, which must be precisely the same type.
 
 ## Algorithms
 
