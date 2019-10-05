@@ -1,4 +1,4 @@
-**MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and basic features may be used through directly from the `tblis` namespace. **MArray** provides several categories of tensor utilities:
+**MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and is included `tblis` namespace as well as the original `MArray` namespace. **MArray** provides several categories of tensor utilities:
 
 - Container and view classes (both fixed and variable dimension).
 - Multi-dimensional iteration helpers.
@@ -304,285 +304,33 @@
 
 ## Algorithms
 
-The six basic [tensor operations](Tensor Operations) (and their matrix and vector counterparts) are accessible via:
-
-<table>
-<tr><th>Operation</th><th>Interface</th></tr>
-<tr><td>add</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void add(T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(tblis::single,
-         T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(const communicator& comm,
-         T alpha, const_row_view&lt;T&gt; A, T beta, row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(tblis::single,
-         T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(const communicator& comm,
-         T alpha, const_matrix_view&lt;T&gt; A, T beta, matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void add(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
-
-template &lt;typename T&gt;
-void add(tblis::single,
-         T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);
-
-template &lt;typename T&gt;
-void add(const communicator& comm,
-         T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         T  beta,       tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
-
-<tr><td>dot</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-void dot(tblis::single,
-         const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-void dot(const communicator& comm,
-         const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-T dot(const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-T dot(tblis::single,
-      const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-T dot(const communicator& comm,
-      const_row_view&lt;T&gt; A, const_row_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-void dot(tblis::single,
-         const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-void dot(const communicator& comm,
-         const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B, T& result);
-
-template &lt;typename T&gt;
-T dot(const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-T dot(tblis::single,
-      const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-T dot(const communicator& comm,
-      const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B);
-
-template &lt;typename T&gt;
-void dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
-
-template &lt;typename T&gt;
-void dot(tblis::single,
-         const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
-
-template &lt;typename T&gt;
-void dot(const communicator& comm,
-         const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-         const_tensor_view&lt;T&gt; B, const label_type* idx_B, T& result);
-
-template &lt;typename T&gt;
-T dot(const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-      const_tensor_view&lt;T&gt; B, const label_type* idx_B);
-
-template &lt;typename T&gt;
-T dot(tblis::single,
-      const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-      const_tensor_view&lt;T&gt; B, const label_type* idx_B);
-
-template &lt;typename T&gt;
-T dot(const communicator& comm,
-      const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-      const_tensor_view&lt;T&gt; B, const label_type* idx_B);</pre></td></tr>
-
-<tr><td>reduce</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void reduce(reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
-
-template &lt;typename T&gt;
-void reduce(tblis::single,
-            reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
-
-template &lt;typename T&gt;
-void reduce(const communicator& comm,
-            reduce_t op, const_row_view&lt;T&gt; A, T& result, len_type& idx);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(tblis::single,
-                             reduce_t op, const_row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(const communicator& comm,
-                             reduce_t op, const_row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void reduce(reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx);
-
-template &lt;typename T&gt;
-void reduce(tblis::single,
-            reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx)
-
-template &lt;typename T&gt;
-void reduce(const communicator& comm,
-            reduce_t op, const_matrix_view&lt;T&gt; A, T& result, len_type& idx);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(reduce_t op, const_matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(tblis::single,
-                             reduce_t op, const_matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(const communicator& comm,
-                             reduce_t op, const_matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void reduce(reduce_t op, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-            T& result, len_type& idx);
-
-template &lt;typename T&gt;
-void reduce(tblis::single, reduce_t op,
-            const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-            T& result, len_type& idx);
-
-template &lt;typename T&gt;
-void reduce(const communicator& comm, reduce_t op,
-            const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-            T& result, len_type& idx);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(reduce_t op,
-                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(tblis::single, reduce_t op,
-                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-std::pair&lt;T,len_type&gt; reduce(const communicator& comm, reduce_t op,
-                             const_tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
-
-<tr><td>scale</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void scale(T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(tblis::single, T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(const communicator& comm, T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(tblis::single, T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void scale(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-void scale(tblis::single,
-           T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-void scale(const communicator& comm,
-           T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
-
-<tr><td>set</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void set(T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(tblis::single, T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(const communicator& comm, T alpha, row_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(tblis::single, T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(const communicator& comm, T alpha, matrix_view&lt;T&gt; A);
-
-template &lt;typename T&gt;
-void set(T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-void set(tblis::single,
-         T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);
-
-template &lt;typename T&gt;
-void set(const communicator& comm,
-         T alpha, tensor_view&lt;T&gt; A, const label_type* idx_A);</pre></td></tr>
-
-<tr><td>mult</td><td><pre lang="C++">
-template &lt;typename T&gt;
-void mult(T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
-          T beta, matrix_view&lt;T&gt; C);
-
-template &lt;typename T&gt;
-void mult(tblis::single,
-          T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
-          T beta, matrix_view&lt;T&gt; C);
-
-template &lt;typename T&gt;
-void mult(const communicator& comm,
-          T alpha, const_matrix_view&lt;T&gt; A, const_matrix_view&lt;T&gt; B,
-          T beta, matrix_view&lt;T&gt; C);
-
-template &lt;typename T&gt;
-void mult(T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
-          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
-
-template &lt;typename T&gt;
-void mult(tblis::single,
-          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
-          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);
-
-template &lt;typename T&gt;
-void mult(const communicator& comm,
-          T alpha, const_tensor_view&lt;T&gt; A, const label_type* idx_A,
-                   const_tensor_view&lt;T&gt; B, const label_type* idx_B,
-          T  beta,       tensor_view&lt;T&gt; C, const label_type* idx_C);</pre></td></tr>
-</table>
-
-The functions which take a `const communicator&` argument are parallelized over the given `tblis::communicator` (which is an alias of `tci::communicator`). See the [Threading](Threading) section for more details. Functions which take the global value `tblis::single` are single-threaded. The remaining functions are parallelized automatically over the current requested number of threads.
+### Rotation
+
+- `rotate(tensor, shifts)` This is a free function that rotates the data of the given tensor along each dimension. For example, if `shifts[2] == 3`, then the element at position `(...,i_2,...)` is moved to position `(...,i_2+3,...)`. In this version, the shift is applied along all dimensions simulateneously. A shift of 0 indicates no rotation. Elements which would be rotated off the ends of the dimension ranges are wrapped around. The operation is performed in-place, and the execution time is linear in the number of elements and the number of rotated dimensions.
+- `rotate(tensor, dim, shift)` Same as above, but rotate data only along dimension `dim`.
+
+### Tensor Operations
+
+The seven basic [tensor operations](Tensor Operations) (and their matrix and vector counterparts) are accessible via a convenient API. In each function, the scalars `alpha` and `beta` are of type `T`, which must also be the element type (with possible const-qualification) of the tensor objects. Tensors `A`, `B`, and `C` may be any tensor type. While the `T` template parameters can be deduced in some cases, it is often necessary to specify it explicitly. `idx_A`, `idx_B`, and `idx_C` are index strings (`const index_type*`) that specify the details of the operation. The `comm` parameter may be with a `tblis::communicator` to use for parallelization or `tblis::single` to specify single-threaded operation. If no `comm` parameter is given, threading is automatic. In reduction operations, `op` specifies the type of reduction (one of `REDUCE_SUM`, `REDUCE_SUM_ABS == REDUCE_NORM_1`, `REDUCE_MAX`, `REDUCE_MAX_ABS == REDUCE_NORM_INF`, `REDUCE_MIN`, `REDUCE_MIN_ABS`, or `REDUCE_NORM_2`).
+
+- `add<T>(alpha, A, idx_A, beta, B, idx_B)`
+- `add<T>(comm, alpha, A, idx_A, beta, B, idx_B)`
+- `dot<T>(A, idx_A, B, idx_B)` The dot product is returned from the function.
+- `dot<T>(A, idx_A, B, idx_B, result&)` The dot product is returned in the reference `result&`.
+- `dot<T>(comm, A, idx_A, B, idx_B)`
+- `dot<T>(comm, A, idx_A, B, idx_B, result&)`
+- `reduce<T>(op, A, idx_A)` The result is returned as a `std::pair<T,stride_type>` where the first member is the result of the reduction and the second member is the offset of the maximal/minimal value (relative to the base pointer; when defined).
+- `reduce<T>(op, A, idx_A, result&, idx&)` The result is returned as above, but in the `result&` and `idx&` references, respectively.
+- `reduce<T>(comm, op, A, idx_A)`
+- `reduce<T>(comm, op, A, idx_A, result&, idx&)`
+- `scale<T>(alpha, A, idx_A)`
+- `scale<T>(comm, alpha, A, idx_A)`
+- `set<T>(alpha, A, idx_A)`
+- `set<T>(comm, alpha, A, idx_A)`
+- `shift<T>(alpha, beta, A, idx_A)`
+- `shift<T>(comm, alpha, beta, A, idx_A)`
+- `mult<T>(alpha, A, idx_A, B, idx_B, beta, C, idx_C)`
+- `mult<T>(comm, alpha, A, idx_A, B, idx_B, beta, C, idx_C)`
 
 ## <a id="expressions"></a>Expression Templates
 
