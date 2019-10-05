@@ -1,4 +1,4 @@
-**MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and may be used through the `tblis` namespace. **MArray** provides several categories of tensor utilities:
+**MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and basic features may be used through directly from the `tblis` namespace. **MArray** provides several categories of tensor utilities:
 
 - Container and view classes (both fixed and variable dimension).
 - Multi-dimensional iteration helpers.
@@ -7,11 +7,88 @@
 
 ## Containers and Views
 
-TODO
+### Variable-dimension Containers: MArray::varray<T,Allocator> (a.k.a. tblis::tensor<T,Allocator>)
 
-## Iteration Helpers
+`T` is the type of individual tensor elements. `Allocator` is optional and defaults to `std::allocator<T>`.
 
-TODO
+- Constructors
+    - `varray()` Create a 0-dimensional tensor. While a zero-dimensional tensor should technically be a scalar (1 element), this instance has no accessible elements.
+    - `varray(lengths)` Create a tensor with the given lengths (the number of elements along each direction). The number of dimensions is automatically determined. The data is zero-initialized. `lengths` is a braced init list or container (vector, array, etc.) of integral types.
+    - `varray(lengths, val)` Like above but initialize elements to value `val`
+    - `varray(lengths, uninitialized)` Like above but do not initialize elements. `uninitialized` is a global variable in the `MArray` namespace.
+    - `varray(lengths, layout)` Create a zero-initialized tensor with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `varray(lengths, val, layout)` Create a tensor with the specified data layout and elements initialized to `val`.
+    - `varray(lengths, uninitialized, layout)` Create an uninitialized tensor with the specified data layout.
+    - `varray(other)` Create a copy of the tensor `other`, which can be either a container or a view.
+    - `varray(other, layout)` Create a copy of the tensor `other`, with the copied data in the specified layout.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor. All current data is lost.
+
+- Resizing
+    - `resize(lengths)` Resize the current tensor and retain any current data. The number of lengths must match the current dimension. Any new elements not corresponding to current data are zero-initialized.
+    - `resize(lengths, val)` Like above but initialize any new elements to `val`.
+
+- Push/Pop/Front/Back
+    - `push_back(val)` (1-dimensional tensors only) Append `val` to the end of the tensor (vector), increasing the length by 1.
+    - `push_back(dim, other)` Increase the length along dimension `dim` by 1. The new elements are given by the elements of tensor `other`. `other` must have one fewer dimension that the current tensor and the lengths of `other` must match the current lengths, skipping dimension `dim`.
+    - `pop_back()` (1-dimensional tensors only) Remove the last element of the tensor, decreasing the length by 1.
+    - `pop_back(dim)` Decrease the length along dimension `dim` by 1.
+    - `cfront()` (1-dimensional tensors only) Return a const-qualified reference to the first element.
+    - `front()` (1-dimensional tensors only) Return a reference to the first element.
+    - `cback()` (1-dimensional tensors only) Return a const-qualified reference to the last element.
+    - `back()` (1-dimensional tensors only) Return a reference to the last element.
+    - `cfront(dim)` Return a read-only view of the first sub-tensor along dimension `dim`.
+    - `front(dim)` Return a view of the first sub-tensor along dimension `dim`.
+    - `cback(dim)` Return a read-only view of the last sub-tensor along dimension `dim`.
+    - `back(dim)` Return a view of the last sub-tensor along dimension `dim`.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and contents of this tensor with tensor `other`, which must be precisely the same type.
+
+- Assignment
+    - `operator=(other)` Copy the elements of tensor `other` into this tensor. The dimension and lengths of `other` must match the current tensor.
+    - `operator=(val)` Set each element of this tensor to `val`.
+
+- Views
+    - `cview()` Return a read-only view of this tensor.
+    - `view()` Return a view of this tensor. The view will be read-only if `this` is const-qualified.
+    - `cview(other)` Free function that is equivalent to `other.cview()`.
+    - `view(other)` Free function that is equivalent to `other.view()`.
+    - `fix<N>()` Return a fixed-dimension view. The current dimension must equal `N`.
+    - `fix<N>(other)` Free function equivalent to `other.fix<N>()`.
+    - `shifted(shifts)` Return a view where the starting element in each dimension is given by `shifts`, which can be a braced init list or contained of integral types. Note that shifted views may reference non-existent elements; it is the user's responsibility to ensure that views are well-defined.
+    - `shifted(dim, shift)` Return a view that is shifted only along dimension `dim`.
+    - `shifted_down(dim)` Equivalent to `x.shifted(dim, x.length(dim))`.
+    - `shifted_up(dim)` Equivalent to `x.shifted(dim, -x.length(dim))`.
+    - `permuted(perm)` Return a permuted view. For example: `auto B = A.permuted({2,0,1})` implies `B(z,x,y) == A(x,y,z)`.
+    - `lowered(split)` Return a view with possibly lower dimensionality. The `i`th dimension of the view is the aggregate of dimensions `split[i],...,split[i+1]-1`. Thus the number of dimensions in the new view is the number of splits minus one. `split` must be in ascending order.
+
+- Element Access
+    - `operator(idx0, idx1, ...)` Return a reference to the element with the specified indices. All parameters must be integral types.
+    - `operator(idx_or_slice0, idx_or_slice1, ...)` Return a view of the specified sub-tensor. Each `idx_or_sliceN` may be either an integral type specifying that a dimension is to be fixed, a `range` object giving a range of elements to include along a dimension, or `slice::all` which specifies that all elements are to be included along a dimension. At least one parameter must not be an integral type, and the number of dimension in the resulting view is given by the number of non-integral (`range` or `all`) parameters.
+
+- Iteration
+    - `for_each_element(func)` Call `func` for each element in the tensor. `func` must be callable as either `func(val&)` or `func(val&, idx)` where `val&` is a reference to an element of the tensor and `idx` is a `std::vector<len_type>` of indices.
+    - `for_each_element<N>(func)` Call `func` for each element in the tensor. `func` must be callable as either `func(val&)` or `func(val&, idx0, ..., idxN-1)` where `val&` is a reference to an element of the tensor and `idxN` is the index along the Nth dimension. `N` must equal the number of dimensions.
+
+- Structure and Data
+    - `cdata()` Return a const-qualified pointer to the element at index `(0,...,0)`.
+    - `data()` Return a pointer to the element at index `(0,...,0)`.
+    - `length(dim`) Return the length of dimension `dim`.
+    - `lengths()` Return the lengths of all dimensions (as a read-only container).
+    - `stride(dim`) Return the stride of dimension `dim`.
+    - `strides()` Return the strides of all dimensions (as a read-only container).
+    - `dimension()` Return the number of dimensions.
+
+- Printing
+    - Tensors can be printed in a hierarchical C array-like format using `operator<<`.
+
+- Static Helper Functions
+    - `strides(lengths)` Return the strides for a tensor with the given lengths and the default layout.
+    - `strides(lengths, layout)` Return the strides for a tensor with the given lengths and the given layout.
+    - `size(lengths)` Return the number of elements in a tensor with the given lengths.
+    - `is_contiguous(lengths, strides)` Returns a `std::pair<bool,stride_type>`. The first member is true if the tensor specified by the given lengths and strides is contiguous, i.e. elements are arranged consecutively in memory. The second member gives the total number of elements if the tensor is contiguous.
 
 ## Algorithms
 
