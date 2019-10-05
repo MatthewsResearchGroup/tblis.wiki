@@ -1,16 +1,308 @@
-# Overview
+**MArray** is a convenient interface for accessing and manipulating tensors in C++. It is distributed as a part of **TBLIS**, and basic features may be used through directly from the `tblis` namespace. **MArray** provides several categories of tensor utilities:
 
-The **TBLIS** [C interface](C Interface) is complicated by requiring explicit user specification and management of tensor layouts, generic typing, etc. The C++ interface is designed to streamline this process by providing convenient tensor, matrix, and vector *container* and *view* objects. **TBLIS** containers behave similarly to STL containers in that they own the tensor/matrix/vector data and handle allocation and deallocation based on the container lifetime. Views offer a similar interface for accessing the underlying data, but do not imply ownership and are relatively lightweight. View come in two flavors: `const_view`s that do not allow modification of the underlying data (but can be shifted, resized, etc.), and non-const `view`s, that do allow modification. Container and view objects are templated over the underlying data type.
+- Container and view classes (both fixed and variable dimension).
+- Multi-dimensional iteration helpers.
+- Simple tensor algorithms (such as rotation).
+- Expression templates for vectorized element-wise operations on tensors.
 
-### Tensor, Matrix, and Vector Objects
+## Containers and Views
 
-| Object Type | Tensor | Matrix | Vector |
-| ----------- | ------ | ------ | ------ |
-| container   | `tensor<T,Allocator=...>` | `matrix<T,Allocator=...>` | `row<T,Allocator=...>` |
-| const view | `const_tensor_view<T>` | `const_matrix_view<T>` | `const_row_view<T>` |
-| non-const view | `tensor_view<T>` | `matrix_view<T>` | `row_view<T>` |
+### Variable-dimension Containers: MArray::varray<T,Allocator> (a.k.a. tblis::tensor<T,Allocator>)
 
-# C++ Interface for Tensor Operations
+`T` is the type of individual tensor elements. `Allocator` is optional and defaults to `std::allocator<T>`.
+
+- Constructors
+    - `varray()` Create a 0-dimensional tensor. While a zero-dimensional tensor should technically be a scalar (1 element), this instance has no accessible elements.
+    - `varray(lengths)` Create a tensor with the given lengths (the number of elements along each direction). The number of dimensions is automatically determined. The data is zero-initialized. `lengths` is a braced init list or container (vector, array, etc.) of integral types.
+    - `varray(lengths, val)` Like above but initialize elements to value `val`
+    - `varray(lengths, uninitialized)` Like above but do not initialize elements. `uninitialized` is a global variable in the `MArray` namespace.
+    - `varray(lengths, layout)` Create a zero-initialized tensor with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `varray(lengths, val, layout)` Create a tensor with the specified data layout and elements initialized to `val`.
+    - `varray(lengths, uninitialized, layout)` Create an uninitialized tensor with the specified data layout.
+    - `varray(other)` Create a copy of the tensor `other`, which can be either a container or a view.
+    - `varray(other, layout)` Create a copy of the tensor `other`, with the copied data in the specified layout.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor. All current data is lost.
+
+- Resizing
+    - `resize(lengths)` Resize the current tensor and retain any current data. The number of lengths must match the current dimension. Any new elements not corresponding to current data are zero-initialized.
+    - `resize(lengths, val)` Like above but initialize any new elements to `val`.
+
+- Push/Pop/Front/Back
+    - `push_back(val)` (1-dimensional tensors only) Append `val` to the end of the tensor (vector), increasing the length by 1.
+    - `push_back(dim, other)` Increase the length along dimension `dim` by 1. The new elements are given by the elements of tensor `other`. `other` must have one fewer dimension that the current tensor and the lengths of `other` must match the current lengths, skipping dimension `dim`.
+    - `pop_back()` (1-dimensional tensors only) Remove the last element of the tensor, decreasing the length by 1.
+    - `pop_back(dim)` Decrease the length along dimension `dim` by 1.
+    - `cfront()` (1-dimensional tensors only) Return a const-qualified reference to the first element.
+    - `front()` (1-dimensional tensors only) Return a reference to the first element.
+    - `cback()` (1-dimensional tensors only) Return a const-qualified reference to the last element.
+    - `back()` (1-dimensional tensors only) Return a reference to the last element.
+    - `cfront(dim)` Return a read-only view of the first sub-tensor along dimension `dim`.
+    - `front(dim)` Return a view of the first sub-tensor along dimension `dim`.
+    - `cback(dim)` Return a read-only view of the last sub-tensor along dimension `dim`.
+    - `back(dim)` Return a view of the last sub-tensor along dimension `dim`.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and contents of this tensor with tensor `other`, which must be precisely the same type.
+
+- Assignment
+    - `operator=(other)` Copy the elements of tensor `other` into this tensor. The dimension and lengths of `other` must match the current tensor.
+    - `operator=(val)` Set each element of this tensor to `val`.
+
+- Views
+    - `cview()` Return a read-only view of this tensor.
+    - `view()` Return a view of this tensor. The view will be read-only if `this` is const-qualified.
+    - `cview(other)` Free function that is equivalent to `other.cview()`.
+    - `view(other)` Free function that is equivalent to `other.view()`.
+    - `fix<N>()` Return a fixed-dimension view. The current dimension must equal `N`.
+    - `fix<N>(other)` Free function equivalent to `other.fix<N>()`.
+    - `shifted(shifts)` Return a view where the starting element in each dimension is given by `shifts`, which can be a braced init list or contained of integral types. Note that shifted views may reference non-existent elements; it is the user's responsibility to ensure that views are well-defined.
+    - `shifted(dim, shift)` Return a view that is shifted only along dimension `dim`.
+    - `shifted_down(dim)` Equivalent to `x.shifted(dim, x.length(dim))`.
+    - `shifted_up(dim)` Equivalent to `x.shifted(dim, -x.length(dim))`.
+    - `permuted(perm)` Return a permuted view. For example: `auto B = A.permuted({2,0,1})` implies `B(z,x,y) == A(x,y,z)`.
+    - `lowered(split)` Return a view with possibly lower dimensionality. The `i`th dimension of the view is the aggregate of dimensions `split[i],...,split[i+1]-1`. Thus the number of dimensions in the new view is the number of splits minus one. `split` must be in ascending order.
+    - `reversed()` Return a view where the order of elements along each dimension is reversed.
+    - `reversed(dim)` Return a view where the order of elements along dimension `dim` is reversed.
+
+- Element Access
+    - `operator()(idx0, idx1, ...)` Return a reference to the element with the specified indices. All parameters must be integral types.
+    - `operator()(idx_or_slice0, idx_or_slice1, ...)` Return a view of the specified sub-tensor. Each `idx_or_sliceN` may be either an integral type specifying that a dimension is to be fixed, a `range` object giving a range of elements to include along a dimension, or `slice::all` which specifies that all elements are to be included along a dimension. At least one parameter must not be an integral type, and the number of dimensions in the resulting view is given by the number of non-integral (`range` or `all`) parameters.
+
+- Iteration
+    - `for_each_element(func)` Call `func` for each element in the tensor. `func` must be callable as either `func(val&)` or `func(val&, idx)` where `val&` is a reference to an element of the tensor and `idx` is a `std::vector<len_type>` of indices.
+    - `for_each_element<N>(func)` Call `func` for each element in the tensor. `func` must be callable as either `func(val&)` or `func(val&, idx0, ..., idxN-1)` where `val&` is a reference to an element of the tensor and `idxN` is the index along the Nth dimension. `N` must equal the number of dimensions.
+
+- Structure and Data
+    - `cdata()` Return a const-qualified pointer to the element at index `(0,...,0)`.
+    - `data()` Return a pointer to the element at index `(0,...,0)`.
+    - `length(dim)` Return the length of dimension `dim`.
+    - `lengths()` Return the lengths of all dimensions (as a read-only container).
+    - `stride(dim)` Return the stride of dimension `dim`.
+    - `strides()` Return the strides of all dimensions (as a read-only container).
+    - `dimension()` Return the number of dimensions.
+
+- Printing
+    - Tensors can be printed in a hierarchical C array-like format using `operator<<`.
+
+- Static Helper Functions
+    - `strides(lengths)` Return the strides for a tensor with the given lengths and the default layout.
+    - `strides(lengths, layout)` Return the strides for a tensor with the given lengths and the given layout.
+    - `size(lengths)` Return the number of elements in a tensor with the given lengths.
+    - `is_contiguous(lengths, strides)` Returns a `std::pair<bool,stride_type>`. The first member is true if the tensor specified by the given lengths and strides is contiguous, i.e. elements are arranged consecutively in memory. The second member gives the total number of elements if the tensor is contiguous.
+
+### Variable-dimension Views: MArray::varray_view<T>
+
+`T` is the type of individual tensor elements, if it is const-qualified then the view is read-only.
+
+- Constructors
+    - `varray_view()` Create a 0-dimensional view. While a zero-dimensional tensor should technically be a scalar (1 element), this instance has no accessible elements.
+    - `varray_view(lengths, ptr)` Create a view with the given lengths and the given base pointer (pointer to the element with all zero indices). The number of dimensions is automatically determined.
+    - `varray_view(lengths, ptr, layout)` Create a view with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `varray_view(lengths, ptr, strides)` Create a view with the specified data structure given by `lengths` and `strides`. `strides[i]` is the distance in memory between elements along dimension `i`.
+    - `varray_view(other)` Create a view of the tensor `other`, which can be either a container or another view.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor.
+
+- Front/Back
+- Assignment
+- Views
+- Element Access
+- Iteration
+- Structure and Data
+- Printing
+- Static Helper Functions
+    - All functions in these categories are the same as for `varray<T>`. (Note that the Push/Pop functions are not included).
+
+- Mutation
+    - `shift(shifts)` Shift the current view in-place, as in `shifted(shifts)`.
+    - `shift(dim, shift)` Shift the current view in-place, as in `shifted(dim, shift)`.
+    - `shift_down(dim)` Shift the current view in-place, as in `shifted_down(dim)`.
+    - `shift_up(dim)` Shift the current view in-place, as in `shift_up(dim)`.
+    - `permute(perm)` Permute the current view in-place, as in `permuted(perm)`.
+    - `lower(splits)` Replace the current view with a lower-dimensional view, as in `lowered(splits)`.
+    - `reverse()` Reverse each dimension of the view, as in `reversed()`.
+    - `reverse(dim)` Reverse dimension `dim` of the view, as in `reversed(dim)`.
+    - `data(ptr)` Change the base pointer. The old pointer is returned.
+    - `length(dim, len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride(dim, str)` Change the stride for dimension `dim`. The old stride is returned.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and pointer of this view with `other`, which must be precisely the same type.
+
+### Fixed-dimension Containers: MArray::marray<T,N,Allocator>
+
+`T` is the type of individual tensor elements. `N` is the number of dimensions (> 0). `Allocator` is optional and defaults to `std::allocator<T>`.
+
+`matrix<T,Allocator>` is a synonym for `marray<T,2,Allocator>` and `row<T,Allocator>` is a synonym for `marray<T,1,Allocator>`.
+
+- Constructors
+    - `marray()` Create a tensor with all lengths equal to zero; it has no accessible elements.
+    - `marray(lengths)` Create a tensor with the given lengths (the number of elements along each direction). The number of lengths must equal `N`. The data is zero-initialized. `lengths` is a braced init list or container (vector, array, etc.) of integral types.
+    - `marray(lengths, val)` Like above but initialize elements to value `val`
+    - `marray(lengths, uninitialized)` Like above but do not initialize elements. `uninitialized` is a global variable in the `MArray` namespace.
+    - `marray(lengths, layout)` Create a zero-initialized tensor with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `marray(lengths, val, layout)` Create a tensor with the specified data layout and elements initialized to `val`.
+    - `marray(lengths, uninitialized, layout)` Create an uninitialized tensor with the specified data layout.
+    - `marray(other)` Create a copy of the tensor `other`, which can be either a container or a view.
+    - `marray(other, layout)` Create a copy of the tensor `other`, with the copied data in the specified layout.
+    - `marray(nested-init-list)` Create a tensor with elements and lengths given by `nested-init-list`, which must be a nested braced init list with `N` levels. This constructor can also be invoked by using assignment initialization, e.g. `marray<int,2> M = {{0, 1}, {2, 3}}`. Note that for 1-dimensional tensors this constructor is ambiguous with `marray(lengths)`.
+    - `marray(nested-init-list, layout)` Same as above but use the specified layout.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor. All current data is lost.
+
+- Resizing
+    - `resize(lengths)` Resize the current tensor and retain any current data. The number of lengths must match the current dimension. Any new elements not corresponding to current data are zero-initialized.
+    - `resize(lengths, val)` Like above but initialize any new elements to `val`.
+
+- Push/Pop/Front/Back
+    - `push_back(val)` (1-dimensional tensors only) Append `val` to the end of the tensor (vector), increasing the length by 1.
+    - `push_back(dim, other)` Increase the length along dimension `dim` by 1. The new elements are given by the elements of tensor `other`. `other` must have one fewer dimension that the current tensor and the lengths of `other` must match the current lengths, skipping dimension `dim`.
+    - `push_back<dim>(other)` Same as above.
+    - `pop_back()` (1-dimensional tensors only) Remove the last element of the tensor, decreasing the length by 1.
+    - `pop_back(dim)` Decrease the length along dimension `dim` by 1.
+    - `pop_back<dim>()` Same as above.
+    - `cfront()` (1-dimensional tensors only) Return a const-qualified reference to the first element.
+    - `front()` (1-dimensional tensors only) Return a reference to the first element.
+    - `cback()` (1-dimensional tensors only) Return a const-qualified reference to the last element.
+    - `back()` (1-dimensional tensors only) Return a reference to the last element.
+    - `cfront(dim)` Return a read-only view of the first sub-tensor along dimension `dim`.
+    - `front(dim)` Return a view of the first sub-tensor along dimension `dim`.
+    - `cback(dim)` Return a read-only view of the last sub-tensor along dimension `dim`.
+    - `back(dim)` Return a view of the last sub-tensor along dimension `dim`.
+    - `cfront<dim>()` Return a read-only view of the first sub-tensor along dimension `dim`.
+    - `front<dim>()` Return a view of the first sub-tensor along dimension `dim`.
+    - `cback<dim>()` Return a read-only view of the last sub-tensor along dimension `dim`.
+    - `back<dim>()` Return a view of the last sub-tensor along dimension `dim`.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and contents of this tensor with tensor `other`, which must be precisely the same type.
+
+- Assignment
+    - `operator=(other)` Copy the elements of tensor `other` into this tensor. The dimension and lengths of `other` must match the current tensor.
+    - `operator=(val)` Set each element of this tensor to `val`.
+    - `operator=(nested-init-list)` Assign the elements of this tensor as in the constructor version. The lengths of the braced init lists must match the current lengths.
+    - `operator=(expression)` Assign the elements of this tensor from the given element-wise tensor expression. See [Expression Templates](#expressions).
+    - `operator+=(expression)` Modify the elements of this tensor from the given element-wise tensor expression. See [Expression Templates](#expressions).
+    - `operator-=(expression)` Modify the elements of this tensor from the given element-wise tensor expression. See [Expression Templates](#expressions).
+    - `operator*=(expression)` Modify the elements of this tensor from the given element-wise tensor expression. See [Expression Templates](#expressions).
+    - `operator/=(expression)` Modify the elements of this tensor from the given element-wise tensor expression. See [Expression Templates](#expressions).
+
+- Comparison
+    - `operator==(other)` Return true if this tensor and `other` are the same size and shape and have the same elements.
+    - `operator!=(other)` Return `!(*this == other)`.
+
+- Views
+    - `cview()` Return a read-only view of this tensor.
+    - `view()` Return a view of this tensor. The view will be read-only if `this` is const-qualified.
+    - `cview(other)` Free function that is equivalent to `other.cview()`.
+    - `view(other)` Free function that is equivalent to `other.view()`.
+    - `vary(other)` Free function that returns a variable-dimension view of `other`.
+    - `shifted(shifts)` Return a view where the starting element in each dimension is given by `shifts`, which can be a braced init list or contained of integral types. Note that shifted views may reference non-existent elements; it is the user's responsibility to ensure that views are well-defined.
+    - `shifted(dim, shift)` Return a view that is shifted only along dimension `dim`.
+    - `shifted_down(dim)` Equivalent to `x.shifted(dim, x.length(dim))`.
+    - `shifted_up(dim)` Equivalent to `x.shifted(dim, -x.length(dim))`.
+    - `shifted<dim>(shift)` Return a view that is shifted only along dimension `dim`.
+    - `shifted_down<dim>()` Equivalent to `x.shifted(dim, x.length(dim))`.
+    - `shifted_up<dim>()` Equivalent to `x.shifted(dim, -x.length(dim))`.
+    - `permuted(perm)` Return a permuted view. For example: `auto B = A.permuted({2,0,1})` implies `B(z,x,y) == A(x,y,z)`.
+    - `transposed()` (2-dimensional tensors only) Equivalent to `permuted({1,0})`.
+    - `T()` (2-dimensional tensors only) Equivalent to `permuted({1,0})`.
+    - `lowered<ndim>(split)` Return a view with possibly lower dimensionality. The `i`th dimension of the view is the aggregate of dimensions `split[i],...,split[i+1]-1`. Thus the number of dimensions in the new view is the number of splits minus one and must be equal to `ndim`. `split` must be in ascending order.
+    - `reversed()` Return a view where the order of elements along each dimension is reversed.
+    - `reversed(dim)` Return a view where the order of elements along dimension `dim` is reversed.
+    - `reversed<dim>()` Return a view where the order of elements along dimension `dim` is reversed.
+
+- Iterators
+    - `cbegin()` Return an iterator of the first dimension. This iterator has its own `[cr]begin()` and `[cr]end()` functions to access iterators over successive dimensions. Iterators over the final dimension can be dereferenced to yield references to elements, while intermediate iterators can be dereferenced to yield sliced views(). This version returns an iterator that yields const-qualified references or views.
+    - `begin()` Same as above, but const-ness is determined by the object.
+    - `crbegin()` Same as `cbegin()` but start at the last element and work backwards.
+    - `rbegin()` Same as `begin()` but start at the last element and work backwards.
+    - `cend()` Return an end iterator for the first dimension.
+    - `end()` Return an end iterator for the first dimension.
+    - `crend()` Return an end iterator for the first dimension.
+    - `rend()` Return an end iterator for the first dimension.
+
+- Element Access
+    - `operator[](idx)` Return a temporary object representing a slice along the first dimension at position `idx`. This object can be further indexed with `operator[]` or you can call the `view()` function on it to get a view. If `operator[]` is used `N` times, then the result is equivalent to using `operator()` with all arguments of the `operator[]` invocations, in the same order. E.g. for `marray<double,3> A(...)`, `A[x][y][z]` is the same as `A(x,y,z)`.
+    - `operator[](range)` Return a temporary object representing a slice along the first dimension, where elements in the given `range` object are retained.
+    - `operator[](slice::all)` Return a temporary object representing a slice along the first dimension, where all elements are retained. Useful when a slice along a later dimension is needed. Obtaining a view from a temporary object returned from any `operator[]` chain (with less than `N` calls) is equivalent to calling `operator[](slice::all)` on it to a total of `N` calls.
+    - `operator()(idx0, idx1, ...)` Return a reference to the element with the specified indices. All parameters must be integral types.
+    - `operator()(idx_or_slice0, idx_or_slice1, ...)` Return a view of the specified sub-tensor. Each `idx_or_sliceN` may be either an integral type specifying that a dimension is to be fixed, a `range` object giving a range of elements to include along a dimension, or `slice::all` which specifies that all elements are to be included along a dimension. At least one parameter must not be an integral type, and the number of dimension in the resulting view is given by the number of non-integral (`range` or `all`) parameters.
+
+- Iteration
+    - `for_each_element(func)` Call `func` for each element in the tensor. `func` must be callable as either `func(val&)` or `func(val&, idx0, ..., idxN-1)` where `val&` is a reference to an element of the tensor and `idxN` is the index along the Nth dimension. `N` must equal the number of dimensions.
+
+- Structure and Data
+    - `cdata()` Return a const-qualified pointer to the element at index `(0,...,0)`.
+    - `data()` Return a pointer to the element at index `(0,...,0)`.
+    - `length(dim)` Return the length of dimension `dim`.
+    - `length<dim>()` Return the length of dimension `dim`.
+    - `lengths()` Return the lengths of all dimensions (as a read-only container).
+    - `stride(dim)` Return the stride of dimension `dim`.
+    - `stride<dim>()` Return the stride of dimension `dim`.
+    - `strides()` Return the strides of all dimensions (as a read-only container).
+    - `dimension()` Return the number of dimensions.
+
+- Printing
+    - Tensors can be printed in a hierarchical C array-like format using `operator<<`.
+
+- Static Helper Functions
+    - `strides(lengths)` Return the strides for a tensor with the given lengths and the default layout.
+    - `strides(lengths, layout)` Return the strides for a tensor with the given lengths and the given layout.
+    - `size(lengths)` Return the number of elements in a tensor with the given lengths.
+    - `is_contiguous(lengths, strides)` Returns a `std::pair<bool,stride_type>`. The first member is true if the tensor specified by the given lengths and strides is contiguous, i.e. elements are arranged consecutively in memory. The second member gives the total number of elements if the tensor is contiguous.
+
+### Fixed-dimension Views: MArray::marray_view<T,N>
+
+`T` is the type of individual tensor elements, if it is const-qualified then the view is read-only. `N` is the number of dimensions.
+
+- Constructors
+    - `marray_view()` Create a view with all zero lengths, it has no accessible elements.
+    - `marray_view(lengths, ptr)` Create a view with the given lengths and the given base pointer (pointer to the element with all zero indices).
+    - `marray_view(lengths, ptr, layout)` Create a view with the specified data layout, either `ROW_MAJOR` or `COLUMN_MAJOR`.
+    - `marray_view(lengths, ptr, strides)` Create a view with the specified data structure given by `lengths` and `strides`. `strides[i]` is the distance in memory between elements along dimension `i`.
+    - `marray_view(other)` Create a view of the tensor `other`, which can be either a container or another view.
+        
+- Reinitialization
+    - `reset(...)` Takes the same arguments as the constructor.
+
+- Front/Back
+- Assignment
+- Views
+- Element Access
+- Iteration
+- Structure and Data
+- Printing
+- Static Helper Functions
+    - All functions in these categories are the same as for `varray<T>`. (Note that the Push/Pop functions are not included).
+
+- Mutation
+    - `shift(shifts)` Shift the current view in-place, as in `shifted(shifts)`.
+    - `shift(dim, shift)` Shift the current view in-place, as in `shifted(dim, shift)`.
+    - `shift_down(dim)` Shift the current view in-place, as in `shifted_down(dim)`.
+    - `shift_up(dim)` Shift the current view in-place, as in `shift_up(dim)`.
+    - `shift<dim>(shift)` Shift the current view in-place, as in `shifted<dim>(shift)`.
+    - `shift_down<dim>()` Shift the current view in-place, as in `shifted_down<dim>()`.
+    - `shift_up<dim>()` Shift the current view in-place, as in `shift_up<dim>()`.
+    - `permute(perm)` Permute the current view in-place, as in `permuted(perm)`.
+    - `transpose()` (2-dimensional views only) Transpose the view in-place, as in `transposed()`.
+    - `reverse()` Reverse each dimension of the view, as in `reversed()`.
+    - `reverse(dim)` Reverse dimension `dim` of the view, as in `reversed(dim)`.
+    - `reverse<dim>()` Reverse dimension `dim` of the view, as in `reversed<dim>()`.
+    - `data(ptr)` Change the base pointer. The old pointer is returned.
+    - `length(dim, len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride(dim, str)` Change the stride for dimension `dim`. The old stride is returned.
+    - `length<dim>(len)` Change the length for dimension `dim`. The old length is returned.
+    - `stride<dim>(str)` Change the stride for dimension `dim`. The old stride is returned.
+
+- Swap
+    - `swap(other)` Swap the dimension, lengths, and pointer of this view with `other`, which must be precisely the same type.
+
+## Algorithms
 
 The six basic [tensor operations](Tensor Operations) (and their matrix and vector counterparts) are accessible via:
 
@@ -292,178 +584,6 @@ void mult(const communicator& comm,
 
 The functions which take a `const communicator&` argument are parallelized over the given `tblis::communicator` (which is an alias of `tci::communicator`). See the [Threading](Threading) section for more details. Functions which take the global value `tblis::single` are single-threaded. The remaining functions are parallelized automatically over the current requested number of threads.
 
-# Containers and Views
+## <a id="expressions"></a>Expression Templates
 
-Tensor (and matrix and vector) containers allocated data for the tensor upon construction or reinitialization, and deallocate the data when they are destroyed. Containers are also templated over the base data type and an optional STL-style allocator. The possible tensor constructors and reinitializers are:
-
-1.  `tensor<T,Alloc>()`
-
-    `void reset()`
-
-    Create an empty tensor. The tensor data should not be dereferenced. The object can be later reinitialized.
-
-2.  `template <typename OAlloc> tensor<T,Alloc>(const tensor<T,OAlloc>& other, Layout layout=DEFAULT)`
-
-    `template <typename OAlloc> void reset(const tensor<T,OAlloc>& other, Layout layout=DEFAULT)`
-
-3.  `tensor<T,Alloc>(tensor<T,Alloc>&& other)`
-
-    `void reset(tensor<T,Alloc>&& other)`
-
-    Copy (2) or move from (3) another tensor. When copying, the layout (see below) of the new tensor can be specified, which need not be the same as in the original tensor. If no layout is given it is inherited from the original tensor.
-
-4.  `tensor<T,Alloc>(const tensor_view<T>& other, Layout layout=DEFAULT)`
-
-    `void reset(const tensor_view<T>& other, Layout layout=DEFAULT)`
-
-5.  `tensor<T,Alloc>(const const_tensor_view<T>& other, Layout layout=DEFAULT)`
-
-    `void reset(const const_tensor_view<T>& other, Layout layout=DEFAULT)`
-
-    Copy the data referenced by a tensor view, optionally specifying the layout of the new tensor. If no layout is given the default (either `ROW_MAJOR` or `COLUMN_MAJOR`) is used.
-
-6.  `template <typename U> explicit tensor<T,Alloc>(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
-
-    `template <typename U> void reset(const std::vector<U>& len, const T& val=T(), Layout layout=DEFAULT)`
-
-    Create a tensor with index lengths from the supplied `std::vector` of any integral type. The lengths may be given as an initializer list, which is implicitly converted. The number of dimensions is assumed from the length of the vector. The tensor is filled with the specified value, and laid out according to the specified data layout. The layout `ROW_MAJOR` specifies generalized row-major storage, in which the last index has a unit stirdes. The layout `COLUMN_MAJOR` specifies generalized column-major storage, in which the first index has a unit stride. The layout `DEFAULT` specifies one of these layouts based on configuration parameters.
-
-7. `template <typename U> tensor<T,Alloc>(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
-
-   `template <typename U> void reset(const std::vector<U>& len, tblis::uninitialized, Layout layout=DEFAULT)`
-
-    Create a tensor as in (6), but do not initialize the tensor data.
-
-Tensor containers support a range of accessor and data manipulation operations:
-
-*   `tensor<T,Alloc>& operator=(const tensor_view<T>& other)`
-
-    `tensor<T,Alloc>& operator=(const const_tensor_view<T>& other)`
-
-    `template <typename OAlloc> tensor<T,Alloc>& operator=(const tensor<T,OAlloc>& other)`
-
-    Copy the data from the given tensor or view into the current tensor. The number and length of the tensor dimensions must match; use `reset` or `resize` to reinitialize or resize a tensor.
-
-*   `tensor<T,Alloc>& operator=(const T& value)`
-
-    Fill the tensor with the specified value.
-
-*   `template <typename U> void resize(const std::vector<U>& len, const T& val=T())`
-
-    Resize the tensor dimensions. The number of dimensions must be the same before and after. New elements created when the tensor is enlarged are filled with the given value.
-
-*   `void push_back(const T& x)`
-
-    For one-dimensional tensors (which are distinct from vector objects described below), push the specific value on to the end of the tensor, increasing the length by one.
-
-*   `void pop_back()`
-
-    For one-dimensional tensors, pop a value off the end of the tensor, decreasing the size by one.
-
-*   `void push_back(unsigned dim, const tensor_view<T>& x)`
-
-    `void push_back(unsigned dim, const const_tensor_view<T>& x)`
-
-    `template <typename OAlloc> void push_back(unsigned dim, const tensor<T,OAlloc>& x)`
-
-    For `n`-dimensional tensors, append the data from given `n-1`-dimensional tensor or view at the end of the specified dimension. The length in this dimension is increased by one. The lengths of all other dimensions must match between the given tensor or view and the target tensor.
-
-*   `void pop_back(unsigned dim)`
-
-    For `n`-dimensional tensors, remove the `n-1`-dimensional slice at the end of the specified dimension. The length in this dimension is decreased by one.
-
-*   `template <typename U> tensor_view<T> permuted(const std::vector<U>& perm)`
-
-    `template <typename U> const_tensor_view<T> permuted(const std::vector<U>& perm) const`
-
-    Return a const or non-const view of the tensor data, with the indices permuted according to `perm`, which may either be a `std::vector` or initializer list. The size of `perm` must equal the number of dimensions. After permutation, dimension `i` becomes dimension `perm[i]`. Note that the tensor data is not touched, only the layout specification.
-
-*   `template <typename U> void lower(const std::vector<U>& split)`
-
-    Reduce the dimensionality of the tensor. The number of dimensions in the tensor becomes the size of `split` plus one. The values in `split` specify the boundaries between the new dimensions. For example, `split = {1,3,4}` on a 6-dimensional tensor will yield a four-dimensional tensor, with the mapping dimension mapping `0 -> {0}, 1 -> {1,2}, 2 -> {3}, 3 -> {4,5}`.
-
-*   `template <typename U> tensor_view<T> lowered(const std::vector<U>& split)`
-
-    `template <typename U> const_tensor_view<T> lowered(const std::vector<U>& split) const`
-
-    Returns a new const or non-const tensor view of lower dimensionality, as in `tensor::lower`.
-
-*   `void rotate(unsigned dim, idx_type shift)`
-
-    Perform a signed rotation along dimension dim. The new location of element `[i_0,i_1,...,i_dim,...]` will be `[i_0,i_1,...,i_dim-shift,...]`.
-
-*   `template <typename U> void rotate(const std::vector<U>& shift)`
-
-    Perform a signed rotation along each dimension, with the per-dimension shifts provided in the `std::vector` or initializer list `shift`. The new location of element `[i_0,i_1,...]` will be `[i_0-shift[0],i_1-shift[1],...]`.
-
-*   `T& front()`
-
-    `const T& front() const`
-
-    For a one-dimensional tensor, return the first element.
-
-*   `tensor_view<T> front(unsigned dim)`
-
-    `const_tensor_view<T> front(unsigned dim) const`
-
-    For an `n`-dimensional tensor, return a view referencing the first `n-1`-dimensional slice along dimension `dim`.
-
-*   `T& back()`
-
-    `const T& back() const`
-
-    For a one-dimensional tensor, return the last element.
-
-*   `tensor_view<T> back(unsigned dim)`
-
-    `const_tensor_view<T> back(unsigned dim) const`
-
-    For an `n`-dimensional tensor, return a view referencing the last `n-1`-dimensional slice along dimension `dim`.
-
-*   `template <typename... Args> T& operator()(Args&&... args)`
-
-    `template <typename... Args> const T& operator()(Args&&... args) const`
-
-    Not yet implemented.
-
-*   `template <typename... Args> tensor_view<T> operator()(Args&&... args)`
-
-    `template <typename... Args> const_tensor_view<T> operator()(Args&&... args) const`
-
-    Not yet implemented.
-
-*   `T* data()`
-
-    `const T* data() const`
-
-    Return a pointer to the origin element (i.e. the element with all index values zero).
-
-*   `idx_type length(unsigned dim) const`
-
-    Return the length of dimension `dim`.
-
-*   `const std::vector<idx_type>& lengths() const`
-
-    Return the lengths of all dimensions.
-
-*   `stride_type stride(unsigned dim) const`
-
-    Return the stride of dimension `dim`.
-
-*   `const std::vector<stride_type>& strides() const`
-
-    Return the strides of all dimensions.
-
-*   `unsigned dimension() const`
-
-    Return the number of dimensions.
-
-*   `void swap(tensor<T,Alloc>& other)`
-
-    Swap this tensor with another. Everything is swapped, including data and layout. `swap` is also available as a free function accessible via ADL.
-
-Tensor views support a very similar interface to tensor containers, except that they do not own the data that they reference. Additionally, views may be shifted and resized essentially for free, although the user must prevent views from accessing data outside the bounds of the underlying tensor data. Tensor view constructors are:
-
-1.  `TODO`
-
-# Examples
+TODO
