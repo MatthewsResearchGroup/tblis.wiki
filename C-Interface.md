@@ -177,15 +177,15 @@ Lastly, there are additional parameters `comm` and `cfg` in each function. The `
 ```C
 float data_A[10*9*2*5];
 tblis_tensor A;
-tblis_init_tensor_scaled_s(&A, 2.0f, 4, (len_type*){10, 9, 2, 5},
-                           data_A, (stride_type*){1, 10, 90, 180});
+tblis_init_tensor_scaled_s(&A, 2.0f, 4, (len_type[]){10, 9, 2, 5},
+                           data_A, (stride_type[]){1, 10, 90, 180});
 
 // initialize data_A...
 
 float data_B[5*9*2];
 tblis_tensor B;
-tblis_init_tensor_scaled_s(&B, 0.0f, 3, (len_type*){5, 9, 2},
-                           data_B, (stride_type*){1, 5, 45});
+tblis_init_tensor_scaled_s(&B, 0.0f, 3, (len_type[]){5, 9, 2},
+                           data_B, (stride_type[]){1, 5, 45});
 
 // this overwrites B with a scaled permuted trace of A
 tblis_tensor_add(NULL, NULL, &A, "ijkl", &B, "ljk");
@@ -196,18 +196,18 @@ tblis_tensor_add(NULL, NULL, &A, "ijkl", &B, "ljk");
 ```C
 double data_A[10*9*2*5];
 tblis_tensor A;
-tblis_init_tensor_d(&A, 4, (len_type*){10, 9, 2, 5},
-                    data_A, (stride_type*){1, 10, 90, 180});
+tblis_init_tensor_d(&A, 4, (len_type[]){10, 9, 2, 5},
+                    data_A, (stride_type[]){1, 10, 90, 180});
 
 double data_B[7*5*9*8];
 tblis_tensor B;
-tblis_init_tensor_d(&B, 4, (len_type*){7, 5, 9, 8},
-                    data_B, (stride_type*){1, 7, 35, 315});
+tblis_init_tensor_d(&B, 4, (len_type[]){7, 5, 9, 8},
+                    data_B, (stride_type[]){1, 7, 35, 315});
 
 double data_C[7*2*10*8];
 tblis_tensor C;
-tblis_init_tensor_d(&C, 4, (len_type*){7, 2, 10, 8},
-                    data_C, (stride_type*){1, 7, 14, 140});
+tblis_init_tensor_d(&C, 4, (len_type[]){7, 2, 10, 8},
+                    data_C, (stride_type[]){1, 7, 14, 140});
 
 // initialize data_A and data_B...
 
